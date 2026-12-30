@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const extraArgs = process.argv.slice(2);
-const suites = ["review.mjs", "features.mjs", "fullstack.mjs", "recheck.mjs"];
+const suites = ["review.mjs", "features.mjs", "fullstack.mjs", "recheck.mjs", "web.mjs"];
 
 for (const suite of suites) {
   console.log(`\n=== Running ${suite} ===`);

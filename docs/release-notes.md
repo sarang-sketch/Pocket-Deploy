@@ -6,6 +6,12 @@ offline HTML export and the optional FieldBoard full-stack example.
 
 ### What's new in v0.4.0
 
+- **[Try PocketDeploy in your browser](https://sarang-sketch.github.io/Pocket-Deploy/).**
+  Compare two builds, mark a spot or open a self-contained HTML page without
+  installing anything. [Send this guide to an agent](https://sarang-sketch.github.io/Pocket-Deploy/llms.txt)
+  for direct preview links. Watch a public GitHub file and inspect changes
+  before running them.
+
 - **Try a saved review.** Open the sample packet in `examples/review` on
   Weekend vote, then update with the ZIP in that folder. Compare the marked
   hiking row and check that only Build 2 shows the distance. See `START-HERE.txt`.

@@ -1,5 +1,8 @@
 # Contributing to PocketDeploy
 
+Start with [the contribution guide](contribution.md) for first issues, device
+reports, and how to propose a change.
+
 Try the built-in Weekend vote example first. It gives everyone the same starting
 point for reproducing a preview or sharing problem.
 See [project.md](project.md) for the UI, review lifecycle, HTTP contract,
@@ -51,14 +54,22 @@ npm test
 ```
 
 On Linux, use `npx playwright install --with-deps chromium` if browser
-dependencies are missing. `npm test` runs four automated suites (`review.mjs`,
+dependencies are missing. `npm test` runs four desktop suites (`review.mjs`,
 `features.mjs`, `fullstack.mjs` and `recheck.mjs --audit`) against the real executable on loopback:
 marked phone/local feedback, build updates & comparison, `.pocketreview`
 packet save/verify/mismatch handling, offline `file://` single-file HTML export
 with portable data merge conflict detection, Track B FieldBoard scan & run
 with SQLite restart persistence, multi-project workspace switching, CLI flags,
 and stdio MCP JSON-RPC tools. Node, Python and Chromium are test/example tools,
-not dependencies of the static review binary.
+not dependencies of the static review binary. The fifth suite, `web.mjs`,
+tests the browser edition, including approval of changed GitHub files.
+
+To work on the browser edition only, run `python scripts/build_web.py dist/web`
+from the repository root with an empty target directory, then
+`python -m http.server 8000 --bind 127.0.0.1 --directory dist/web`.
+Open http://127.0.0.1:8000/. Rebuild into an empty directory after edits.
+Run `node tests/browser/web.mjs` for local coverage or add `--live` to
+check the deployed site.
 
 For a packaged build, use `npm test -- <path-to-extracted-executable>`.
 Run `node recheck.mjs --capacity` separately for 1, 5 and 10 local reviewers

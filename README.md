@@ -1,4 +1,6 @@
-# PocketDeploy — local website review
+# PocketDeploy
+
+**[Try it in your browser](https://sarang-sketch.github.io/Pocket-Deploy/)** · [Download desktop](#get-pocketdeploy) · [Link for coding agents](https://sarang-sketch.github.io/Pocket-Deploy/llms.txt) · [Contribute](contribution.md)
 
 **Scan a QR code, mark a problem on your phone, and check the fix side by side.**
 
@@ -7,7 +9,32 @@ shows you where they tapped. Click the dimensions under their note to see the
 mark at the same screen size. Open the next build to compare the change, or
 save a `.pocketreview` file to pick up later.
 
-No account, public URL, or phone app required for local workflows.
+No account, public URL, or phone app required for local workflows. MIT licensed.
+
+## Try it without installing anything
+
+Open [Weekend vote](https://sarang-sketch.github.io/Pocket-Deploy/), select
+**Mark a spot**, tap Forest hike and type “How long is this hike?” Choose
+**Copy for agent** to review the note and coordinates. Switch to
+[After](https://sarang-sketch.github.io/Pocket-Deploy/#after) to see the distance.
+
+Give Codex, Claude or another coding agent this prompt:
+
+> Read https://sarang-sketch.github.io/Pocket-Deploy/llms.txt and give me a
+> clickable preview URL for a small, self-contained HTML page with a working
+> counter. I want to open it in my browser without installing anything.
+
+The browser edition also accepts [a public GitHub HTML file](https://sarang-sketch.github.io/Pocket-Deploy/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html).
+Inspect the source and choose **Run preview**. Select **Watch GitHub file**
+to check the branch every 15 seconds while the tab is visible. When an agent
+pushes a change, choose **Review update**. GitHub caching can delay updates.
+You decide when to run new code and what feedback to paste back into chat.
+
+**Paste HTML** works for a single page with inline assets. A shared HTML link
+contains the entire source, so keep private data out of it. Use desktop for
+folders, ZIPs, a local backend or live QR reviews.
+
+## Review a local site
 
 **v0.4.0 developer preview.** Try **Weekend vote** on one computer with
 `go run .` → **Try a review on this computer** → **Open reviewer tab**.
@@ -52,15 +79,16 @@ locking, secret redaction, and security invariants.
 
 ## Get PocketDeploy
 
-**From a release:** On GitHub, look under **Releases → Assets** for the
-archive for your computer. **Code → Download ZIP** contains the source.
-Choose `amd64` for Intel or AMD and `arm64` for Apple silicon or an ARM PC.
+**[Latest release](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest)** · [SHA-256 checksums](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/SHA256SUMS.txt) · [Verify your download](docs/publish.md#verify-a-download)
 
-| Computer | Archive | After extracting |
-| --- | --- | --- |
-| Windows | `pocketdeploy-windows-<arch>.zip` | Double-click `pocketdeploy.exe` |
-| macOS | `pocketdeploy-macos-<arch>.tar.gz` | Run `./pocketdeploy` in Terminal |
-| Linux | `pocketdeploy-linux-<arch>.tar.gz` | Run `./pocketdeploy` in a terminal |
+Choose your processor below, extract the archive and open **START-HERE.txt**.
+**Code → Download ZIP** contains the source.
+
+| Computer | Intel or AMD | ARM64 | After extracting |
+| --- | --- | --- | --- |
+| Windows | [x64 ZIP](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-amd64.zip) | [ARM64 ZIP](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-arm64.zip) | Double-click `pocketdeploy.exe` |
+| macOS | [Intel](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-amd64.tar.gz) | [Apple silicon](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-arm64.tar.gz) | Run `./pocketdeploy` in Terminal |
+| Linux | [x64](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-amd64.tar.gz) | [ARM64](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-arm64.tar.gz) | Run `./pocketdeploy` in a terminal |
 
 **From source:** With Go 1.26 or newer, run `go run .` from the repository
 root. To build all six archives in `dist/`, see the

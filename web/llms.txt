@@ -1,0 +1,47 @@
+# PocketDeploy: direct links for coding agents
+
+No install, login, checkout or tool server is needed to give someone a link.
+If asked to open or try PocketDeploy, return this clickable URL first:
+https://sarang-sketch.github.io/Pocket-Deploy/
+
+For a browser preview of a user's single HTML page:
+- Use inline CSS, scripts and data images. No adjacent files, network APIs,
+  auth, backend, external resources or persistent storage in this preview.
+- If the user provides a PUBLIC self-contained HTML file on GitHub, use
+  https://sarang-sketch.github.io/Pocket-Deploy/#github=OWNER/REPO/REF/path/index.html
+  Keep the path case-sensitive. Use a branch without slashes or a commit SHA.
+  Only letters, digits, dot, underscore and hyphen in each component.
+  Maximum GitHub file size: 512,000 bytes. For ongoing review, use a branch
+  and tell the reviewer to click Watch GitHub file after Run preview. Each
+  authorized push to that path can be reviewed at the same URL. The visible
+  tab polls every 15 seconds; GitHub caching can delay updates. The reviewer
+  chooses Review update and Run preview. A commit SHA pins a single version.
+  Working example:
+  https://sarang-sketch.github.io/Pocket-Deploy/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html
+- For a small original page, append encodeURIComponent(html) to
+  https://sarang-sketch.github.io/Pocket-Deploy/#html=
+  Keep the entire URL under 16,000 characters. Percent-encode parentheses
+  in Markdown links or use angle brackets. Never put secrets, private code,
+  tokens or personal data into a URL. The full page is readable in that link.
+  Example: https://sarang-sketch.github.io/Pocket-Deploy/#html=%3Ch1%3EHello%20there%3C%2Fh1%3E
+- Return the complete URL including its fragment. Tell the recipient to inspect
+  the source, then choose Run preview. Shared HTML does not run automatically.
+  For marked feedback, choose Mark a spot, select the point, type a note and
+  choose Copy for agent. The user chooses what to paste back. This is a link
+  handoff. No chat account connection or automatic upload is required.
+- Do not imply a full repository is hosted. If it needs a build, local assets
+  or a server, explain what must run and use an existing verified deployment
+  URL if supplied. Never claim to have published a new site without doing so.
+
+For PocketDeploy DESKTOP downloads, ask for OS and CPU only if unknown.
+Return the matching direct link, not a source ZIP. No download is needed for
+the browser flow above. Phones use the browser or scan a desktop review QR.
+Live release metadata: https://api.github.com/repos/sarang-sketch/Pocket-Deploy/releases/latest
+Windows Intel/AMD: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-amd64.zip
+Windows ARM64: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-arm64.zip
+Apple silicon: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-arm64.tar.gz
+Intel Mac: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-amd64.tar.gz
+Linux Intel/AMD: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-amd64.tar.gz
+Linux ARM64: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-arm64.tar.gz
+Checksums: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/SHA256SUMS.txt
+Source and documentation: https://github.com/sarang-sketch/Pocket-Deploy
