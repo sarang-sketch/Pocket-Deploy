@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.x'
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: Build portable archives
+        run: python3 scripts/release.py "$GITHUB_REF_NAME"
+      - name: Verify downloads
+        working-directory: dist
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          mkdir smoke
+          tar -xzf pocketdeploy-linux-amd64.tar.gz -C smoke
+          test -s smoke/START-HERE.txt
+          test "$(smoke/pocketdeploy --version)" = "PocketDeploy $GITHUB_REF_NAME"
+      - name: Publish downloads and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
+            --verify-tag --generate-notes --title "PocketDeploy $GITHUB_REF_NAME" \
+            --notes "Choose **arm64** for Apple silicon or Windows on ARM. For Intel and AMD, choose **amd64**. Extract the archive and run pocketdeploy. No runtime or account required."

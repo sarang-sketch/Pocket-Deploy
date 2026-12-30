@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#a4deff"/><stop offset="1" stop-color="#fff3ce"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#75e1dc"/><stop offset="1" stop-color="#36b0c5"/>
+    </linearGradient>
+    <g id="fir">
+      <path d="M-2 0h4v-24h-4z" fill="#163c49"/>
+      <path d="M0-90-13-54l6-2-13 26 10-3-16 26L0-13l26 6-16-26 10 3L7-56l6 2z"/>
+      <path d="M0-90-13-54l6-2-13 26 10-3-16 26L0-13l-1-15 5-1-6-14 5-1-5-12 3 1-3-11z" fill="#fff4b1" opacity=".16"/>
+    </g>
+    <g id="wheel" stroke="#17334b">
+      <circle r="19" fill="#1a3851" stroke-width="2.5"/>
+      <circle r="11" fill="#fff9dc" stroke-width="1.8"/>
+      <circle r="5" fill="#95c2c6" stroke-width="1.5"/>
+    </g>
+    <g id="bloom" fill="#fffde7">
+      <ellipse ry="5" rx="2.9" cy="-3.6"/>
+      <ellipse ry="5" rx="2.9" cy="-3.6" transform="rotate(72)"/>
+      <ellipse ry="5" rx="2.9" cy="-3.6" transform="rotate(144)"/>
+      <ellipse ry="5" rx="2.9" cy="-3.6" transform="rotate(216)"/>
+      <ellipse ry="5" rx="2.9" cy="-3.6" transform="rotate(288)"/>
+      <circle r="3.7" fill="#f9a42a"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h420v165H0z"/>
+  <circle cx="283" cy="72" r="42" fill="#ffdf64"/>
+  <g fill="#fffef2">
+    <path d="M-5 62q4-18 36-13c14-35 57-35 68 1 22-9 39-2 42 10h19q5 0 5 5H-5z"/>
+    <path d="M291 89q4-10 24-10c7-21 31-31 50-18 11-29 47-27 60-11v39z"/>
+    <path d="M166 31h13q4-10 14-8 11-19 26 0 14-1 21 8z"/>
+  </g>
+  <g fill="none" stroke="#fffef2" stroke-linecap="round" stroke-width="3">
+    <path d="M124 73h55m-10-10h17M270 96h57M32 31H9m330 5h32"/>
+  </g>
+  <g fill="none" stroke="#29465b" stroke-width="2.5" stroke-linecap="round">
+    <path d="M189 56q6-2 10 3 1-5 8-6m8-9q4 0 7 3 1-4 6-5m91-9q6-1 9 2 2-5 7-5"/>
+  </g>
+  <path fill="#88b4d0" d="m0 87 55 15 45-30 28 16 21-10 36 13 27-17 46 41 30-13 16 9 29-24 40 23 47-31v87H0z"/>
+  <path fill="#527eab" d="m20 136 61-31 21-5 41-45 31 26 18 6 37 39 32 24H20z"/>
+  <path fill="#6d9dc6" d="m143 55-7 33 6 9-25 8-8 20-66 4 59-29z"/>
+  <path fill="#fffcdf" d="m143 55-29 32 17-6 1 7 12-10 14 14 2-12 23 5-9-4z"/>
+  <path fill="#417f93" d="m0 97 54 21 38 2 41 15 32-6 23 8 51-20 21-2 52-35 37 31 42-19 29 9v67H0z"/>
+  <path fill="#509d8b" d="m153 147 75-5 91-34 29 1 72-27v87H166z"/>
+  <path fill="#287673" d="M0 93q42-4 78 33l87 21 47 8-92 7H0zm420 11-14 10-46 10-31 14-70 12-28 9h189z"/>
+  <g fill="#287673">
+    <use href="#fir" transform="translate(94 134) scale(.36)"/>
+    <use href="#fir" transform="translate(110 142) scale(.51)"/>
+    <use href="#fir" transform="translate(128 144) scale(.34)"/>
+    <use href="#fir" transform="translate(141 146) scale(.25)"/>
+    <use href="#fir" transform="translate(155 148) scale(.28)"/>
+    <use href="#fir" transform="translate(312 150) scale(.28)"/>
+    <use href="#fir" transform="translate(327 149) scale(.41)"/>
+    <use href="#fir" transform="translate(343 143) scale(.34)"/>
+    <use href="#fir" transform="translate(358 139) scale(.5)"/>
+    <use href="#fir" transform="translate(382 133) scale(.35)"/>
+  </g>
+  <path fill="url(#lake)" d="M0 151h420v85H0z"/>
+  <path fill="#378c86" d="M0 143q65-15 137 9l-54 4-83 5zm316 8 53-9 51-13v26l-50 1z"/>
+  <path d="M0 170h38l16 5 35 3 25 7-73 2H0zm420-10-5 10-38 7-20 13-40 6h103z" fill="#2ca4ad"/>
+  <g stroke="#f6ffdc" stroke-linecap="round" stroke-width="2.1">
+    <path d="M39 164h72m-35 9h10m10 14h30m202-21h62m-46 6h17m-32 8h9m-20 18h36"/>
+  </g>
+  <g fill="#10555c">
+    <use href="#fir" transform="translate(72 208) scale(1.36)"/>
+    <use href="#fir" transform="translate(93 205) scale(.87)"/>
+    <use href="#fir" transform="translate(18 215) scale(2.03)"/>
+    <use href="#fir" transform="translate(409 197) scale(1.65)"/>
+    <use href="#fir" transform="translate(378 205) scale(.97)"/>
+    <use href="#fir" transform="translate(358 211) scale(.63)"/>
+  </g>
+  <path fill="#80b644" d="M0 183q35 5 72 15t109 19l49 9 108-12 82-30v116H0z"/>
+  <path fill="#cddd5d" d="M0 197q42-9 84 5t111 14q101 5 225-16v100H0z"/>
+  <path fill="#9dce58" d="M0 228q41-10 103 16t196-3q68-21 121-13v72H0z"/>
+  <path fill="#f2cd78" d="M0 226q26-8 116-1l106-10 95-2 28-7q42-11 75-5v9q-38 1-84 16l-44 14-110 10-71-9q-55-9-111 1z"/>
+  <path fill="#336653" opacity=".7" d="M86 236q22-10 110-9t116-1q42 6 12 11t-131 7q-135-1-107-8"/>
+  <!-- The camper's luggage rack, rolled tent, and paddleboard. -->
+  <g stroke="#17334b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M145 139v-14h122v13" fill="none"/>
+    <rect x="152" y="112" width="58" height="16" rx="7" fill="#e96345"/>
+    <rect x="217" y="108" width="47" height="20" rx="4" fill="#8cb569"/>
+    <path d="M230 109v19m21-19v19m-26-20v-2q0-4 4-4h10q4 0 4 4v2" fill="none"/>
+    <path d="M138 109q15-5 51-6l83-2q25-1 33 4-10 6-39 7l-95 1q-26 0-33-4z" fill="#fca540" transform="rotate(-3 220 107) translate(0 -6)"/>
+    <path d="M164 103v25m30-25v25m-54 0h134" fill="none"/>
+    <!-- White fiberglass roof and orange body. -->
+    <path d="M111 158q0-23 20-23h147q15 0 24 14l20 34 3 39q0 9-9 9H119q-10 0-10-9z" fill="#ffae30"/>
+    <path d="M111 158q0-23 20-23h147q15 0 24 14l20 34-212 2z" fill="#fff8d7"/>
+    <path d="M108 146q2-14 20-14h151q17 0 22 14z" fill="#fffbe2"/>
+    <path d="M110 207v16q0 8 9 8h197q9 0 9-9v-15q-68 8-215 0" fill="#f28b29" stroke="none"/>
+    <g fill="#488fa3" stroke-width="2.4">
+      <rect x="120" y="153" width="46" height="25" rx="4"/>
+      <rect x="174" y="153" width="56" height="25" rx="4"/>
+      <path d="M246 178q-4 0-4-4v-17q0-4 4-4h25q4 0 6 5l6 20z"/>
+      <path d="m284 153 7 25h21l-13-22q-2-3-5-3z"/>
+    </g>
+    <path fill="#acdce1" stroke="none" d="M144 154h8l-19 23h-8zm12 0h4l-19 23h-4zm45 0h10l-19 23h-10zm14 0h4l-19 23h-4zm46 0h8l-19 23h-6v-2z"/>
+    <path d="M170 148v67h65v-67m5 68V185m49-1v14m-110-4h9m58 0h9" fill="none" stroke-width="1.8"/>
+    <path d="M110 191h-4q-3 0-3 3v10q0 3 3 3h4" fill="#f36542"/>
+    <path d="M319 191h-9q-5 0-5 5v4q0 4 5 4h11" fill="#fff7c8"/>
+    <path d="M108 221h204v9H108q-6 0-6-5 0-4 6-4z" fill="#fff7d7"/>
+    <rect x="302" y="217" width="28" height="12" rx="4" fill="#fff7d7"/>
+    <rect x="272" y="169" width="12" height="10" rx="3" fill="#fff7d7"/>
+    <path d="M279 179v8m-156 9h12m-12 5h12" fill="none" stroke-width="2"/>
+    <use href="#wheel" x="150" y="224"/>
+    <use href="#wheel" x="275" y="224"/>
+  </g>
+  <g fill="#337257">
+    <path d="M0 240q26-27 37-6 5-18 29-4 23-5 24 15 21-4 28 16l-70 4-48-8z"/>
+    <path d="M420 222q-35-9-37 9-20-11-30 12-17-5-27 10l-2 4 96-3z"/>
+  </g>
+  <path fill="#639f46" d="M0 245q68-10 134 20l-62-1-72 10zm420-11q-95 9-119 24l61-3 58 9z"/>
+  <g fill="none" stroke="#45814b" stroke-width="3" stroke-linecap="round">
+    <path d="M53 260q3-11-3-17m23 19q0-16 9-22m19 25 5-10m240 13q2-20-7-25m24 16 9-15m13 14 3-9M127 265l-3-5m9 3 2-5m64 10-3-4m7 4 3-4m85-7 4-6"/>
+  </g>
+  <use href="#bloom" x="49" y="241"/>
+  <use href="#bloom" x="82" y="240"/>
+  <use href="#bloom" x="337" y="242"/>
+  <use href="#bloom" x="371" y="242"/>
+  <path d="M111 271h20m153-5h8m-47-12h18m-93 7h12" stroke="#dbeb72" stroke-width="3" stroke-linecap="round"/>
+</svg>

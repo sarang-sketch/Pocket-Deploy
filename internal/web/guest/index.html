@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>PocketDeploy preview</title>
+  <link rel="stylesheet" href="/_pd/app.css">
+  <script src="/_pd/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 40 40" width="30" height="30" aria-label="PocketDeploy" role="img">
+      <path d="M2 12.5 20 2l18 10.5v14c0 1.8-.8 3.1-2.4 4L20 39l-15.6-8.5C2.8 29.6 2 28.3 2 26.5z" fill="#1238bc"/>
+      <path d="m7 15 13-7 13 7-13 7z" fill="#fff"/>
+      <path d="M2 12.5 20 22v17L4.4 30.5C2.8 29.6 2 28.3 2 26.5z" fill="#315bff"/>
+      <path d="m38 12.5-18 9.4V39l15.6-8.5c1.6-.9 2.4-2.2 2.4-4z" fill="#2048e6"/>
+      <path d="m11 11 19-9.2c1.3-.6 2.6.2 2.4 1.7l-.9 7.2L20 17z" fill="#ffaf6c"/>
+      <path d="M20 17v5l-9-4.8V11z" fill="#fff"/>
+    </svg>
+    <strong id="name">PocketDeploy</strong>
+    <strong id="instruction" hidden>Tap a spot on the preview</strong>
+    <button id="cancelMark" hidden>Cancel</button>
+    <button id="feedback" aria-haspopup="dialog" disabled>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 5.5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3.5l3.5 3 3.5-3H19a2 2 0 0 0 2-2z"/><path d="M8 9h8m-8 4h5"/>
+      </svg>
+      Send feedback
+    </button>
+  </header>
+  <main>
+    <div id="connection" role="status">
+      <noscript>Enable JavaScript to open the preview.</noscript>
+      <h1 id="headline">Opening preview…</h1>
+      <p id="detail"></p>
+      <button id="retry" hidden>Try again</button>
+    </div>
+    <iframe hidden title="Shared project preview" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" referrerpolicy="no-referrer"></iframe>
+    <button type="button" id="pick" aria-label="Choose a spot with the arrow keys, then press Enter" hidden><span id="cursor" hidden></span></button>
+  </main>
+  <dialog aria-labelledby="title">
+    <form>
+      <div class="row">
+        <h1 id="title" tabindex="-1" autofocus>Send feedback</h1>
+        <button id="close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        </button>
+      </div>
+      <label for="message">What did you notice?</label>
+      <textarea id="message" maxlength="1000" rows="4" required aria-describedby="context"></textarea>
+      <div class="row">
+        <button type="button" id="mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>
+          </svg>
+          <span>Mark a spot</span>
+        </button>
+        <button type="button" id="removeMark" hidden>Remove</button>
+      </div>
+      <p id="context"></p>
+      <p id="error" role="alert" hidden></p>
+      <button type="submit" id="send" disabled>Send note</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+:root {
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  color: #182544;
+  --blue: #2048e6;
+  --line: #dfe4ee;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header, .row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+header {
+  padding: 7px clamp(10px, 3vw, 22px);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+header svg { flex: none; }
+header strong {
+  margin-right: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  letter-spacing: -.02em;
+}
+button, textarea { font: inherit; color: inherit; }
+button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  gap: 7px;
+  border: 0;
+  padding: 0 14px;
+  min-height: 44px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 10px;
+  background: var(--blue);
+}
+button:disabled { cursor: default; opacity: .6; }
+button:active:enabled { background: #1436b9; }
+button:focus-visible, textarea:focus { outline: 3px solid #5376ff; outline-offset: 2px; }
+#feedback { font-size: 14px; padding: 0 12px; min-height: 42px; }
+#instruction { white-space: normal; font-size: 14px; line-height: 1.25; }
+#instruction:not([hidden]) { max-height: 42px; }
+#cancelMark { min-height: 42px; padding-inline: 10px; }
+#cancelMark, #mark, #removeMark { background: transparent; color: var(--blue); font-size: 14px; }
+#mark, #removeMark { padding: 0 6px; }
+#mark { margin-left: -6px; }
+#removeMark { color: #52627d; margin-right: -6px; }
+#mark.active svg { color: #d6421c; }
+#title { outline: none; }
+#pick {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: 0;
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+  background: transparent;
+  cursor: crosshair;
+  overflow: hidden;
+  touch-action: none;
+}
+#cursor {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border: 4px solid #dd421f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white, 0 0 0 6px #dd421f33;
+  pointer-events: none;
+}
+main { display: grid; min-width: 0; min-height: 0; position: relative; }
+iframe { display: block; position: absolute; width: 100%; height: 100%; border: 0; }
+#connection {
+  text-align: center;
+  margin: auto;
+  max-width: 400px;
+  padding: 24px;
+  overflow: auto;
+}
+h1 { font-size: 21px; letter-spacing: -.032em; margin: 0; }
+p { margin: 8px 0 0; color: #53617c; }
+#retry { margin-top: 18px; }
+dialog {
+  color: inherit;
+  margin: auto;
+  padding: 0;
+  width: min(440px, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  border: none;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #0c1c4a24;
+}
+dialog::backdrop { background: #0a173d75; }
+form { padding: 15px 22px 22px; }
+#close { margin-right: -10px; width: 44px; padding: 0; background: transparent; color: #43516d; }
+label { display: block; font-size: 15px; font-weight: 600; margin: 12px 0 8px; }
+textarea {
+  display: block;
+  padding: 12px;
+  border: 1px solid #b3c0d5;
+  border-radius: 10px;
+  resize: vertical;
+  width: 100%;
+  min-height: 78px;
+  max-height: 28dvh;
+}
+form p { font-size: 14px; }
+#context { margin-top: 4px; }
+#error { color: #aa2838; }
+#send { width: 100%; margin-top: 19px; min-height: 48px; }
+#toast:not(:empty) {
+  position: fixed;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  color: white;
+  background: #182544;
+  padding: 11px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  pointer-events: none;
+}
+@media (max-width: 480px) {
+  dialog { margin: 6vh auto auto; width: calc(100% - 24px); }
+  form { padding: 12px 18px 18px; }
+}
+@media (max-height: 470px) {
+  header { padding-block: 3px; }
+  form { padding-block: 8px 14px; }
+  label { margin-top: 0; }
+  #send { margin-top: 10px; }
+}
+@media (max-width: 355px) {
+  #feedback svg { display: none; }
+  header { gap: 6px; }
+}

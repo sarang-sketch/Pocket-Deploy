@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-saved="demo">
+<!-- SPDX-License-Identifier: MIT
+Copyright (c) 2026 PocketDeploy demo contributors
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PocketDeploy · A quote you can reply to</title>
+<style>
+:root{--ink:#102c31;--light:#ebf2f2;--muted:#496268;--green:#006b55;--pale:#dbf3e5;--line:#d0dcdd;--navy:#0a373c;--mint:#b1f6c4;--orange:#fd764e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--ink);font:16px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body,button,input,textarea{color:var(--ink)}
+main,header,footer{width:min(1060px,92%);margin:auto}
+header,nav,.flex,.brand,.row,.mode,footer,.saveRow{display:flex;align-items:center}
+header,.row,footer,.saveRow{justify-content:space-between;gap:12px}
+header{min-height:82px;border-bottom:1px solid #c7d7d8}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;gap:9px}
+.brand svg{flex:none}
+.mode,footer,.muted,small{color:var(--muted);font-size:14px}
+.mode{gap:8px;font-weight:600}
+.mode:before{display:inline-block;content:"";width:9px;height:9px;border-radius:50%;background:#11855d}
+nav{align-self:center;border-radius:14px;background:#d9e5e5;padding:4px;gap:4px}
+button,textarea,input{font:inherit}
+button{border:0;background:none;cursor:pointer;font-weight:650;letter-spacing:-.2px}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #cf5528;outline-offset:3px}
+button:hover{text-decoration:underline;text-underline-offset:4px}
+button:disabled{opacity:.45}
+nav button{padding:9px 20px;font-size:15px;color:var(--muted);border-radius:10px}
+nav button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 3px #24444716}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.intro{padding:32px 0 26px;gap:24px}
+h1{font-size:clamp(31px,3.7vw,44px);font-weight:740;line-height:1.12;letter-spacing:-.047em}
+.intro p{margin-top:9px;color:var(--muted);max-width:62ch}
+h2{font-size:23px;letter-spacing:-.7px;font-weight:680;line-height:1.25}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;align-items:start}
+.panel{border-radius:20px;overflow:hidden;background:white}
+.inset{padding:26px 28px}
+.scene{display:block;width:100%;height:147px;background:#ffde99}
+.option{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.option:last-child{padding-bottom:2px}
+.option b{font-size:16px;line-height:1.3}
+.option small,.sub{display:block;margin-top:4px}
+.group{display:flex;border:1px solid #c0d1d2;border-radius:10px;overflow:hidden;flex:none}
+.group button{min-width:62px;padding:10px 13px;font-size:15px;line-height:1.25}
+.group button+button{border-left:1px solid #c0d1d2}
+.group button[aria-pressed=true]{background:var(--pale);color:#00533e;box-shadow:inset 0 -3px var(--green)}
+.group button:hover{background:#eef7f4}
+.group button:focus-visible{outline-offset:-3px}
+.meta{padding-bottom:21px;align-items:start}
+.meta b{font-size:17px}
+.dark{background:var(--navy);color:white}
+.dark .muted,.dark small{color:#c6dedc}
+.price{font-size:clamp(40px,4vw,55px);line-height:1.12;letter-spacing:-.045em;margin:9px 0 6px;font-weight:690}
+#delta{color:var(--mint);font-size:15px}
+.costs{padding:20px 0;border-bottom:1px dashed #9ecbc664;margin:0 0 22px}
+.costs .row{font-size:15px;padding:5px 0}
+.costs .row span+span{font-weight:600}
+.answer{display:flex;flex-direction:column;gap:12px}
+.copyline{display:flex;width:100%;gap:9px}
+#reply{border:1px solid #709997;border-radius:9px;background:#022b2f;color:white;font:600 16px/1.4 Consolas,monospace;letter-spacing:.3px;min-width:0;flex:auto;padding:12px 10px;text-align:center}
+.action{display:inline-flex;justify-content:center;align-items:center;border-radius:9px;padding:12px 18px;line-height:1.3;background:var(--mint);color:#093d37;font-size:16px}
+.action:hover{background:#d6f9df;text-decoration:none}
+.action.secondary{background:var(--green);color:white}
+.action.secondary:hover{background:#005a49}
+.plain{color:var(--green);font-size:15px;padding:5px 0}
+.dark .plain{color:var(--mint);text-align:left}
+.saveRow{margin-top:14px;flex-wrap:wrap;font-size:14px}
+.note{font-size:14px;line-height:1.45}
+.status{font-size:14px;color:var(--green);padding-top:8px}
+.dark .status{color:var(--mint);padding-top:0}
+.status:empty{display:none}
+#paper{max-width:540px;margin:30px auto}
+#priceList{display:block;width:100%;resize:none;box-sizing:border-box;overflow:auto;padding:0;border:none;background:transparent;color:inherit;font:15px/1.48 Consolas,"Courier New",monospace;white-space:pre-wrap;letter-spacing:-.25px}
+#paper p,#empty p{margin:8px 0 16px}
+#empty #priceList{padding:15px 0;margin-bottom:15px;border-block:1px dashed #9ecbc664}
+#empty .status{margin:10px 0 0}
+#priceList:focus-visible{outline-color:var(--mint)}
+#empty .status:empty{display:none}
+.intro>div, .layout>div{min-width:0}
+#reviewed .saveRow{align-items:start;flex-direction:column;gap:8px}
+#recap{width:100%;resize:vertical;background:#022b2f;color:white;border:1px solid #709997;padding:12px;border-radius:9px;font-size:15px}
+#saved[data-dirty=true]{color:var(--muted)}
+@media(max-width:1040px){#priceList{font-size:14px}}
+@media(max-width:1080px) and (min-width:751px),(max-width:389px){.copyline{flex-direction:column}}
+@media(max-width:870px) and (min-width:751px),(max-width:370px){#priceList{font-size:13px}}
+#incoming{resize:vertical;display:block;min-height:88px;width:100%;padding:15px;border-radius:11px;border:1px solid #a6babb;background:#f6f9f8;margin:12px 0;font:16px/1.4 Consolas,monospace}
+form .row{flex-wrap:wrap}
+#invalid{color:#a8320c;font-weight:600;font-size:15px;margin:16px 0 0}
+.compare,.info{margin-top:21px;border-top:1px solid var(--line);padding-top:19px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:12px}
+td,th{text-align:right;padding:10px 0}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:600;color:var(--muted)}
+tr+tr,tbody{border-top:1px solid var(--line)}
+td.changed{color:var(--green);font-weight:700}
+#priceCheck{background:#164a4e;padding:15px;border-radius:10px;margin-top:16px;color:#ecfffa}
+#newRate{accent-color:var(--mint);width:18px;height:18px;flex:none}
+.flex{gap:8px}
+#empty p,.info p{margin-top:9px}
+footer{padding:22px 0 30px;align-items:start}
+footer p{max-width:69ch}
+footer>span{white-space:nowrap}
+@media(max-width:910px){.inset{padding:21px}.intro{flex-direction:column;align-items:start;gap:18px}.layout{gap:17px;grid-template-columns:1.12fr 1fr}.group button{min-width:52px;padding-inline:10px}.option{gap:9px}}
+@media(max-width:750px){main,header,footer{width:min(570px,92%)}header{min-height:66px}.layout{grid-template-columns:minmax(0,1fr)}.intro{padding:22px 0 18px}nav{width:100%}nav button{flex:1;padding:9px 4px}.scene{height:112px}.mode{font-size:13px}.brand{font-size:21px}.intro p{font-size:15px}.option{padding:14px 0}footer{flex-wrap:wrap}.inset{padding:21px}.saveRow{margin:10px 4px}.meta{padding-bottom:16px}.meta h2{font-size:21px}}
+@media(max-width:440px){.option{align-items:stretch;flex-direction:column}.group button{flex:1}.option small{margin-top:1px}.meta{gap:6px}.meta b{font-size:15px}.inset{padding:17px}.copyline{gap:6px}#reply{font-size:14px;letter-spacing:0}.action{padding:12px 14px}.mode{font-size:12px}.brand{font-size:19px}.brand svg{width:27px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg width="34" height="37" viewBox="0 0 34 37" fill="none" aria-hidden="true"><path d="m1 8 16-8 16 8-16 8z" fill="#ec7341"/><path d="M1 12 15 19v17L1 28z" fill="#006b55"/><path d="M19 19 33 12v16l-14 8z" fill="#103c40"/><path d="m9 4 16 8" stroke="#ebf2f2" stroke-width="3"/></svg>PocketDeploy</div>
+<span class="mode">Offline demo</span>
+</header>
+<main>
+<section id="paper" class="panel inset">
+ <h1>Your shoot options</h1>
+ <p class="muted">This preview shows the price list. Send one line to the studio, or open the file in a browser to try the calculator.</p>
+ <textarea aria-label="Text quote with all prices and reply instructions" id="priceList" readonly rows="16" spellcheck="false">Ridgeline Studio · Outdoor shoot
+Quote Q27-v1 · Time and photos
+Prices: 7 days / 2 days delivery
+
+2h · 10 photos  ₹12,000 / ₹15,000
+2h · 20 photos  ₹14,500 / ₹17,500
+2h · 30 photos  ₹17,000 / ₹20,000
+3h · 10 photos  ₹16,000 / ₹19,000
+3h · 20 photos  ₹18,500 / ₹21,500
+3h · 30 photos  ₹21,000 / ₹24,000
+4h · 10 photos  ₹20,000 / ₹23,000
+4h · 20 photos  ₹22,500 / ₹25,500
+4h · 30 photos  ₹25,000 / ₹28,000
+
+Reply: Q27-v1 hours/photos/days
+Example: Q27-v1 4/30/2</textarea>
+</section>
+<div id="interactive" hidden>
+<div class="intro row">
+ <div><h1 id="heading">A quote you can reply to.</h1><p id="lead">Change the shoot, copy your choices, then see what the studio receives.</p></div>
+ <nav aria-label="Try either side of the same quote"><button id="clientTab" aria-pressed="true">Client view</button><button id="studioTab" aria-pressed="false">Studio view</button></nav>
+</div>
+<section class="layout" id="client">
+ <div>
+ <div class="panel">
+ <svg class="scene" viewBox="0 0 600 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <rect width="600" height="180" fill="#ffdda1"/><circle cx="436" cy="72" r="48" fill="#fff8db"/>
+ <path d="M0 88 51 68 123 82 188 53 226 64 282 39 371 87 398 81 433 101 477 82 557 41 600 52V180H0Z" fill="#f59162"/>
+ <path d="M0 99 62 91 113 106 182 83 220 84 291 108 366 99 399 108 462 105 548 65 600 79V180H0Z" fill="#ce6144"/>
+ <path d="M0 123 86 116 154 131 231 118 336 125 405 116 506 118 600 100V180H0Z" fill="#ffbb75"/>
+ <path d="M0 37 73 68 131 72 167 103 250 130 191 143 128 155 0 143Z" fill="#276766"/>
+ <path d="M0 82 49 93 103 119 167 129 214 157 320 180H0Z" fill="#103d43"/>
+ <path d="M600 76 538 97 483 125 423 133 380 159 245 180H600Z" fill="#175555"/>
+ <path d="M600 119 535 132 509 148 425 164 388 180H600Z" fill="#0b343c"/>
+ <path d="M377 123h66m-91 10h63m-71 9h46m-87 18h61m-99-10h48" stroke="#fff8db" stroke-width="3" stroke-linecap="round"/>
+ <path d="M97 39q11-3 18 6 6-10 17-9m9 16q6-1 10 4 4-7 12-6m174 17q7-1 12 5 4-7 13-6" fill="none" stroke="#184447" stroke-width="2.8" stroke-linecap="round"/>
+ </svg>
+ <div class="inset">
+  <div class="row meta"><div><h2>Outdoor brand shoot</h2><small class="sub">Ridgeline Studio · Quote 27, version 1</small></div><b>₹12,000 base</b></div>
+  <div class="option"><div><b>Time on location</b><small>₹4,000 per extra hour</small></div>
+   <div class="group" role="group" aria-label="Time on location" data-key="0"><button data-v="2">2 hr</button><button data-v="3">3 hr</button><button data-v="4">4 hr</button></div></div>
+  <div class="option"><div><b>Edited photos</b><small>₹2,500 per extra 10 photos</small></div>
+   <div class="group" role="group" aria-label="Edited photos" data-key="1"><button data-v="10">10</button><button data-v="20">20</button><button data-v="30">30</button></div></div>
+  <div class="option"><div><b>Delivery</b><small>₹3,000 for express delivery</small></div>
+   <div class="group" role="group" aria-label="Delivery time" data-key="2"><button data-v="7">7 days</button><button data-v="2">2 days</button></div></div>
+ </div></div>
+ <div class="saveRow"><button id="save" class="plain">Save a copy with my choices</button><button class="plain" id="reset">Reset to base quote</button></div>
+ <p id="saved" class="status" role="status"></p>
+ </div>
+ <div class="panel inset dark">
+  <p class="muted">Your estimate</p>
+  <div aria-live="polite"><p id="price" class="price"></p><p id="delta"></p></div>
+  <div class="costs" id="costs"></div>
+  <div class="answer">
+    <h2>Reply in one line</h2>
+    <p class="muted">Send this text to the studio in any chat. It contains the quote ID, version and your three choices.</p>
+    <div class="copyline"><input id="reply" aria-label="Your reply text" readonly spellcheck="false"><button class="action" id="copy">Copy</button></div>
+    <div id="copied" role="status" class="status"></div>
+    <button class="plain" id="preview">Try this reply in Studio view →</button>
+  </div>
+ </div>
+</section>
+<section class="layout" id="studio" hidden>
+ <div class="panel inset">
+  <h2>Review a client reply</h2>
+  <form id="review"><label class="sub muted" for="incoming">Paste a reply from the calculator or a short text like Q27-v1 4/30/2.</label>
+  <textarea rows="2" id="incoming" placeholder="Q27-v1 / 3h / 20 photos / 7d" maxlength="120" spellcheck="false"></textarea>
+  <div class="row"><button class="action secondary" type="submit">Compare choices</button><button class="plain" id="example" type="button">Try an example</button></div>
+  <p id="invalid" role="alert" hidden></p></form>
+  <div class="compare" id="comparison" hidden><h2 id="diffTitle"></h2>
+  <table><thead><tr><th>Item</th><th>Base quote</th><th>Client’s reply</th></tr></thead><tbody id="diff"></tbody></table></div>
+  <div class="info muted"><p>Only the quote version, time, photos and delivery travel back. This file calculates the price from the studio’s rates.</p><button type="button" id="showText" class="plain" hidden>Clear reply and show text quote</button></div>
+ </div>
+ <div class="inset panel dark" id="empty">
+  <h2>Send a quote by text</h2>
+  <p id="menuLead" class="muted">Can’t open the attachment? Paste this price list into a chat. Your client can reply without opening the file.</p>
+  <button class="action" id="copyList">Copy text quote</button>
+  <p id="listStatus" role="status" class="status"></p>
+ </div>
+ <div class="panel inset dark" id="reviewed" hidden aria-live="polite">
+  <p class="muted">Original estimate · Version 1</p><div class="price" id="oldPrice"></div>
+  <p id="oldNote"></p><div class="costs" id="studioCosts"></div>
+  <label class="flex"><input type="checkbox" id="newRate">Simulate a new rate card</label>
+  <div id="priceCheck"></div>
+  <div class="saveRow">
+    <label for="recap">Confirm the details with your client</label>
+    <textarea readonly id="recap" rows="4" spellcheck="false"></textarea>
+    <button class="action" id="copyRecap">Copy summary</button>
+    <div id="recapStatus" role="status" class="status"></div>
+    <button id="backToClient" class="plain">Open these choices in Client view</button>
+  </div>
+ </div>
+</section>
+</div>
+</main>
+<footer><p>Fictional quote. All prices and choices are public within this file. Nothing is sent automatically. Save a copy before closing to keep your changes.</p><span>Open source · MIT</span></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const base=[2,10,7];
+const initial=document.documentElement.dataset.saved;
+const readChoice=s=>/^[234]-(10|20|30)-[27]$/.test(s)?s.split('-').map(Number):[3,20,7];
+let pick=readChoice(initial),received=null;
+const fmt=n=>'₹'+n.toLocaleString('en-IN');
+const price=(a,v2=false)=>(v2?13500:12000)+(a[0]-2)*4000+(a[1]-10)*250+(a[2]===2?3000:0);
+const text=a=>'Q27-v1 / '+a[0]+'h / '+a[1]+' photos / '+a[2]+'d';
+const choices=a=>[a[0]+' hours',a[1]+' photos',a[2]+' days'];
+const delta=a=>price(a)===12000?'Base package selected':fmt(price(a)-12000)+' above the base package';
+function elt(name,label){const x=document.createElement(name);x.textContent=label;return x}
+function costs(a,target){
+ const root=$(target);root.replaceChildren();
+ for(const [name,n] of [['Base shoot',12000],['Extra time',(a[0]-2)*4000],['Extra photos',(a[1]-10)*250],['Express delivery',a[2]===2?3000:0]]){
+   const row=document.createElement('div');row.className='row';row.append(elt('span',name),elt('span',fmt(n)));root.append(row);
+ }
+}
+function update(){
+ document.querySelectorAll('.group button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.v)===pick[b.parentNode.dataset.key])));
+ $('price').textContent=fmt(price(pick));$('delta').textContent=delta(pick);
+ costs(pick,'costs');$('reply').value=text(pick);
+ $('copied').textContent='';
+ const dirty=pick.join('-')!==readChoice(initial).join('-');
+ $('saved').dataset.dirty=String(dirty);
+ $('saved').textContent=dirty?'Unsaved choices. Save a copy to keep these changes.':initial==='demo'?'':'This copy includes your saved choices.';
+}
+function view(studio){
+ $('client').hidden=studio;$('studio').hidden=!studio;
+ $('clientTab').setAttribute('aria-pressed',String(!studio));$('studioTab').setAttribute('aria-pressed',String(studio));
+ $('heading').textContent=studio?'See what changed.':'A quote you can reply to.';
+ $('lead').textContent=studio?'Send the quote as text or check a reply against your rates.':'Change the shoot, copy your choices, then see what the studio receives.';
+ window.scrollTo(0,0);
+}
+function clearReview(){
+ received=null;$('empty').hidden=false;$('reviewed').hidden=true;$('comparison').hidden=true;
+ $('invalid').hidden=true;$('newRate').checked=false;
+ $('showText').hidden=true;$('listStatus').textContent='';
+}
+function rates(){
+ if(!received)return;
+ const current=$('newRate').checked;
+ $('recapStatus').textContent='';
+ const note=current?'Updated estimate (v2): '+fmt(price(received,true))+' instead of '+fmt(price(received))+'.':'Estimate: '+fmt(price(received))+'.';
+ $('recap').value='Ridgeline Studio · Q27-v1: '+received[0]+' hours, '+received[1]+' photos, delivery in '+received[2]+' days. '+note+' Please confirm these details before booking.';
+ $('priceCheck').textContent=current?'Rates changed. Version 2 starts at ₹13,500. The same choices now cost '+fmt(price(received,true))+', ₹1,500 more. Confirm the new price with the client before proceeding.':'The reply matches version 1. No price change. This is a preference, not a confirmed booking.';
+}
+function review(){
+ clearReview();
+ const line=$('incoming').value.trim();
+ const parsed=/^Q27-v1\s*\/\s*([234])h\s*\/\s*(10|20|30)\s+photos\s*\/\s*([27])d$/i.exec(line)
+   || /^Q27-v1\s+([234])\s*\/\s*(10|20|30)\s*\/\s*([27])$/i.exec(line);
+ if(!parsed){
+   const id=/^Q[0-9]+-v[0-9]+/i.exec(line);
+   $('invalid').textContent=id&&id[0].toLowerCase()!=='q27-v1'?'That reply belongs to a different quote or version. Open its original file.':'Paste the complete reply or use Q27-v1 hours/photos/days with one of the listed options.';
+   $('invalid').hidden=false;return;
+ }
+ received=parsed.slice(1).map(Number);
+ $('empty').hidden=true;$('reviewed').hidden=false;$('comparison').hidden=false;
+ $('showText').hidden=false;
+ const count=base.filter((n,i)=>received[i]!==n).length;
+ $('diffTitle').textContent=count===0?'Base quote unchanged':count===1?'One change requested':count+' changes requested';
+ $('diff').replaceChildren();
+ ['On location','Edited photos','Delivery'].forEach((name,i)=>{
+   const row=document.createElement('tr'),cell=elt('td',choices(received)[i]);
+   if(received[i]!==base[i])cell.className='changed';
+   row.append(elt('td',name),elt('td',choices(base)[i]),cell);$('diff').append(row);
+ });
+ $('oldPrice').textContent=fmt(price(received));$('oldNote').textContent=delta(received);
+ costs(received,'studioCosts');rates();
+}
+function copyAction(button,field,status,message){
+ $(button).onclick=async()=>{
+  const line=$(field),value=line.value;
+  line.focus();line.select();
+  try{
+   await navigator.clipboard.writeText(value);
+   if(line.value===value)$(status).textContent=message;
+  }catch{
+   $(status).textContent='Text selected. Copy it using your device’s copy command.';
+  }
+ };
+}
+function start(){
+ const clean='<!doctype html>\n'+document.documentElement.outerHTML;
+ $('menuLead').after($('priceList'));
+ $('paper').hidden=true;$('interactive').hidden=false;
+ document.querySelectorAll('.group button').forEach(b=>b.onclick=()=>{pick[b.parentNode.dataset.key]=Number(b.dataset.v);update()});
+ $('clientTab').onclick=()=>view(false);$('studioTab').onclick=()=>view(true);
+ $('reset').onclick=()=>{pick=[...base];update()};
+ $('preview').onclick=()=>{$('incoming').value=text(pick);view(true);review()};
+ $('incoming').oninput=clearReview;
+ $('showText').onclick=()=>{$('incoming').value='';clearReview();$('copyList').focus()};
+ $('review').onsubmit=e=>{e.preventDefault();review()};
+ $('example').onclick=()=>{$('incoming').value=text([4,20,2]);review()};
+ $('newRate').onchange=rates;
+ $('backToClient').onclick=()=>{if(received){pick=[...received];update();view(false)}};
+ copyAction('copy','reply','copied','Copied. Paste the line into a message or Studio view.');
+ copyAction('copyList','priceList','listStatus','Quote copied. Paste it into a message to the client.');
+ copyAction('copyRecap','recap','recapStatus','Summary copied. Paste it into a message to the client.');
+ $('save').onclick=()=>{
+  const file=clean.replace(/data-saved="[^"]*"/,'data-saved="'+pick.join('-')+'"');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([file],{type:'text/html;charset=utf-8'}));
+  a.download='Ridgeline-27-'+pick.join('-')+'.html';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('saved').dataset.dirty='false';$('saved').textContent='Copy prepared. Open the downloaded file to continue with these choices.';
+ };
+ update();
+}
+document.addEventListener('DOMContentLoaded',start);
+</script>
+</body>
+</html>

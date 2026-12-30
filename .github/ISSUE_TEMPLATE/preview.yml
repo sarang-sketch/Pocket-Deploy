@@ -1,0 +1,57 @@
+name: Preview or phone connection problem
+description: Report a problem opening a site, joining from a phone or sending a note.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Leave out links, QR codes, IP addresses, network names,
+        credentials, cookies and personal files. If possible, repeat the steps with
+        **Weekend vote** so others can reproduce the problem without your project.
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Opening or importing a project
+        - Viewing the preview on the computer
+        - Starting a share
+        - Opening the preview on a phone
+        - Sending or receiving feedback
+        - Stopping a share
+    validations:
+      required: true
+  - type: input
+    id: devices
+    attributes:
+      label: PocketDeploy version, devices and browsers
+      description: Find the version in Quick guide or run pocketdeploy --version.
+      placeholder: "Version or commit, computer OS and browser, phone OS and browser"
+    validations:
+      required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: Does it also happen with Weekend vote?
+      options:
+        - "Yes"
+        - "No, only with my project"
+        - "I couldn't try the sample"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Include the input type (HTML, ZIP or folder) and how you opened it.
+        For phone issues, mention the network type (home Wi-Fi, guest Wi-Fi or hotspot)
+        and whether both devices were on the same network.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Include any error text after removing private details.
+    validations:
+      required: true

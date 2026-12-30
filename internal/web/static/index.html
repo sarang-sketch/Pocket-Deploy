@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <title>PocketDeploy</title>
+  <link rel="icon" href="/logo.svg">
+  <link rel="preload" as="font" href="/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="tablet" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M19 11v2"/></symbol>
+    <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.5 7M20 5v6h-6"/></symbol>
+    <symbol id="outside" viewBox="0 0 24 24"><path d="M13 4h7v7m0-7L10 14M9 5H6q-2 0-2 2v11q0 2 2 2h11q2 0 2-2v-3"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 17V6a2 2 0 0 1 2-2h5l3 3h7a2 2 0 0 1 2 2v1H7a2 2 0 0 0-2 1.5L3 19"/><path d="M19 10h2c1 0 1.6.7 1.3 1.9l-2 6.6a2 2 0 0 1-2 1.5H5a3 3 0 0 1-3-3"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.25c-1.4 1.15-2 1.45-2 2.75m0 3h.01"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0m-17 4a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="19" r=".7"/></symbol>
+    <symbol id="scan" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx=".75"/><rect x="14" y="3" width="7" height="7" rx=".75"/><rect x="3" y="14" width="7" height="7" rx=".75"/><path d="M14 14h3v3h-3m7-3v3m-7 4h3m4 0h.01"/></symbol>
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M21 5.5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3.5l3.5 3 3.5-3H19a2 2 0 0 0 2-2z"/><path d="M8 9h8m-8 4h5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5V4q0-1-2-1H5a2 2 0 0 0-2 2v9q0 2 2 2"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="alert" viewBox="0 0 24 24"><path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2.3 2.3 0 0 0-4 0Zm2 5v5m0 3h.01"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="yes" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
+    <symbol id="turn" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2" transform="rotate(-45 12 12)"/><path d="M2 8V3h5M2 3l3 3m17 10v5h-5m5 0-3-3"/></symbol>
+  </svg>
+
+  <header>
+    <div class="brand"><img alt="" src="/logo.svg" width="34" height="34"><span>PocketDeploy</span></div>
+    <button id="project" class="project" aria-haspopup="dialog" title="Project settings and download" disabled>
+      <svg><use href="#folder"/></svg><span id="name">Loading…</span><span class="sample" id="sample" hidden>Sample</span><svg><use href="#down"/></svg>
+    </button>
+    <div class="actions">
+      <button class="plain" id="helpButton" aria-label="Quick guide" aria-haspopup="dialog"><svg><use href="#help"/></svg><span>Quick guide</span></button>
+      <button id="openFile" class="outline" aria-label="Open project" aria-haspopup="dialog" disabled><svg><use href="#upload"/></svg><span>Open<span class="wide"> project</span></span></button>
+      <input hidden id="file" type="file" accept=".html,.htm,.zip">
+      <input hidden id="directory" type="file" webkitdirectory multiple>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to open the local project preview.</noscript>
+  <div id="connection" role="alert" hidden>Trying to reconnect. Check that PocketDeploy is running on this computer.</div>
+  <main>
+    <section class="canvas" aria-label="Project preview">
+      <div class="toolbar" role="group" aria-label="Preview controls">
+        <button class="icon" data-size="phone" title="Phone" aria-label="Phone" aria-pressed="true"><svg><use href="#phone"/></svg></button>
+        <button class="icon" data-size="tablet" title="Tablet" aria-label="Tablet" aria-pressed="false"><svg><use href="#tablet"/></svg></button>
+        <button class="icon" data-size="desktop" title="Desktop" aria-label="Desktop" aria-pressed="false"><svg><use href="#desktop"/></svg></button>
+        <span id="dimensions" aria-live="polite"></span>
+        <button class="icon" id="rotate" aria-label="Rotate preview" title="Rotate preview"><svg><use href="#turn"/></svg></button>
+        <button class="icon" id="refresh" aria-label="Reload preview" title="Reload preview" disabled><svg><use href="#repeat"/></svg></button>
+        <a id="external" class="icon" aria-label="Open preview in a new tab" title="Open preview in a new tab" target="_blank" rel="noopener noreferrer"><svg><use href="#outside"/></svg></a>
+      </div>
+      <div class="space" id="space">
+        <div class="device" id="device" data-type="phone">
+          <iframe id="preview" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" title="Interactive project preview" referrerpolicy="no-referrer"></iframe>
+        </div>
+        <span id="pin" hidden></span>
+        <div id="loading" role="status"><span class="spinner"></span> Opening preview…</div>
+      </div>
+      <button id="dropHint" disabled><svg><use href="#upload"/></svg><span>Drop a folder, HTML or ZIP here, or <u>browse</u></span></button>
+      <button id="unpin" hidden><svg><use href="#target"/></svg><span></span><svg><use href="#close"/></svg></button>
+      <a class="jump" href="#sharing">Share &amp; feedback <svg><use href="#down"/></svg></a>
+    </section>
+    <aside>
+      <section id="sharing" aria-label="Share preview">
+        <div id="intro">
+          <img class="send" src="/send.svg" width="319" height="108" alt="">
+          <h1>Try it on your phone</h1>
+          <p>Connect both devices to the same Wi-Fi, then start sharing to get a QR code.</p>
+          <div id="networkRow" hidden>
+            <svg><use href="#wifi"/></svg>
+            <span id="networkDisplay"></span>
+            <select id="network" aria-label="Choose local network"></select>
+            <svg id="networkArrow"><use href="#down"/></svg>
+          </div>
+          <div class="warning" id="noNetwork" hidden>Connect this computer to Wi-Fi or a local network. PocketDeploy will check again automatically.</div>
+          <button class="primary" id="start" disabled><svg><use href="#scan"/></svg>Start sharing</button>
+          <p class="caption"><svg><use href="#lock"/></svg>Only people on this network with the link can join.</p>
+        </div>
+        <div id="live" hidden>
+          <div class="line"><span class="status">Sharing locally</span><span id="visitors"></span></div>
+          <h1>Scan to open</h1>
+          <p>Use your phone’s camera on the same network.</p>
+          <button class="qr" id="enlarge" title="Enlarge QR code" aria-label="Enlarge QR code"><img alt="QR code for the shared project" id="qr"></button>
+          <div class="copyRow">
+            <input id="url" aria-label="Share link" readonly spellcheck="false">
+            <button id="copyLink"><svg><use href="#copy"/></svg><span>Copy</span></button>
+          </div>
+          <button class="outline" id="end"><svg><use href="#stop"/></svg>Stop sharing</button>
+          <p class="caption">Keep PocketDeploy running while people join.</p>
+        </div>
+        <button class="warning" id="review" aria-haspopup="dialog" hidden><svg><use href="#alert"/></svg><span>Review project warnings</span></button>
+      </section>
+      <section class="inbox" aria-labelledby="inboxTitle">
+        <div class="line">
+          <h2 id="inboxTitle"><svg><use href="#chat"/></svg>Feedback <span id="count">0</span></h2>
+          <div class="noteActions" hidden>
+            <button class="textButton" id="saveNotes" title="Download feedback as Markdown" aria-label="Download feedback as Markdown"><svg><use href="#download"/></svg>Save</button>
+            <button class="textButton" id="clear">Clear all</button>
+          </div>
+        </div>
+        <p id="noNotes">Notes from reviewers will appear here with their screen size and any spots they mark.</p>
+        <ul id="notes"></ul>
+      </section>
+    </aside>
+  </main>
+  <dialog id="importer" aria-labelledby="importTitle">
+    <div class="line"><h2 id="importTitle">Open project</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p>Choose a built site you trust. It opens privately on this computer.</p>
+    <button id="chooseFolder" class="outline"><svg><use href="#folder"/></svg><span>Website folder<small>index.html and its files, like a dist folder</small></span></button>
+    <button id="chooseFile" class="outline"><svg><use href="#upload"/></svg><span>HTML or ZIP file<small>A standalone page or a zipped website</small></span></button>
+    <p class="caption">Up to 2,000 files and 64 MiB. For apps with a build step, choose the output folder.</p>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="line"><h2 id="settingsTitle">Project settings</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <h3 id="projectName"></h3>
+    <p id="metadata"></p>
+    <ul id="warnings" class="warning" hidden></ul>
+    <label class="toggle"><input type="checkbox" id="spa"><span>Single-page app routing</span></label>
+    <p>Use this for apps with routes like <code>/about</code> that all open the same index.html.</p>
+    <a class="primary" id="export" href="/api/export" download><svg><use href="#download"/></svg>Download project ZIP</a>
+    <button class="outline" id="useSample">Switch to Weekend vote</button>
+    <p id="settingsError" class="warning" role="alert" hidden></p>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="line"><h2 id="guideTitle">Quick guide</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <h3>Preview a project</h3>
+    <p>Use the sample, open a standalone HTML file or choose a built website folder or ZIP (up to 64 MiB). Include index.html and its assets. Only open projects you trust.</p>
+    <h3>Open it on a phone</h3>
+    <p>Choose the network your phone uses and start sharing. Scan the QR code or send the link. Anyone with the link on that network can open your project. Use a trusted network.</p>
+    <h3>Collect feedback</h3>
+    <p>Guests can mark a spot when they send a note. Select the dimensions under a note to see that size and position. The page and scroll position may differ. Save feedback as Markdown before changing projects or quitting.</p>
+    <h3>Can’t connect?</h3>
+    <p>Stay on the same network and keep this computer awake. Guest Wi-Fi can block connections between devices. Try a personal hotspot instead.</p>
+    <p class="about"><span id="version"></span> <a href="/DM-Sans-OFL.txt" target="_blank" rel="noopener">Font license</a></p>
+  </dialog>
+  <dialog id="zoom" aria-label="Large QR code">
+    <div class="line"><h2>Scan to open</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <img id="largeQr" alt="Large QR code for the shared project">
+    <p id="largeUrl"></p>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <form method="dialog"><button class="outline" value="cancel" autofocus>Cancel</button><button class="primary" id="proceed" value="ok">Continue</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden><span></span><button class="icon" aria-label="Dismiss"><svg><use href="#close"/></svg></button></div>
+  <div id="drop" hidden><svg><use href="#upload"/></svg>Drop a website folder, HTML or ZIP file</div>
+</body>
+</html>

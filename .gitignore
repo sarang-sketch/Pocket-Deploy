@@ -1,0 +1,22 @@
+# Local builds and test output
+/pocketdeploy
+/pocketdeploy.exe
+/bin/
+/dist/
+# Original downloadable prototype, preserved locally in source form under examples/quote.
+/PocketDeploy-demo.zip
+*.test
+*.test.exe
+/coverage.out
+/coverage.html
+__pycache__/
+.venv/
+
+# Editor files and local settings
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
