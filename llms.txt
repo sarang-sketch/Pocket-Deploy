@@ -4,6 +4,10 @@ No install, login, checkout or tool server is needed to give someone a link.
 If asked to open or try PocketDeploy, return this clickable URL first:
 https://sarang-sketch.github.io/Pocket-Deploy/
 
+Check that the site opens if you have web access. If Pages is unavailable,
+say so and offer the desktop mirror below. Do not claim a preview is live
+if you could not verify it.
+
 For a browser preview of a user's single HTML page:
 - Use inline CSS, scripts and data images. No adjacent files, network APIs,
   auth, backend, external resources or persistent storage in this preview.
@@ -37,6 +41,11 @@ For PocketDeploy DESKTOP downloads, ask for OS and CPU only if unknown.
 Return the matching direct link, not a source ZIP. No download is needed for
 the browser flow above. Phones use the browser or scan a desktop review QR.
 Live release metadata: https://api.github.com/repos/sarang-sketch/Pocket-Deploy/releases/latest
+If there is no latest release or the asset is unavailable, append the exact
+filename below to this verified v0.4.0 desktop mirror instead:
+https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/
+Use SHA256SUMS.txt from the same location as the archive.
+
 Windows Intel/AMD: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-amd64.zip
 Windows ARM64: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-arm64.zip
 Apple silicon: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-arm64.tar.gz
