@@ -1,0 +1,32 @@
+{
+  "schema": "pocketdeploy-app/v1",
+  "version": 1,
+  "name": "FieldBoard",
+  "description": "Shared team idea board with SQLite persistence and live LAN phone sync.",
+  "frontend": {
+    "dir": "frontend",
+    "spa": false
+  },
+  "backend": {
+    "runtime": "python",
+    "minVersion": "3.10",
+    "command": ["python3", "server.py"],
+    "cwd": ".",
+    "envKeys": ["BOARD_TITLE"],
+    "apiPrefixes": ["/api"],
+    "healthPath": "/api/health",
+    "healthTimeoutSec": 15,
+    "restartPolicy": "on-failure"
+  },
+  "database": {
+    "type": "sqlite",
+    "path": ".pocketdeploy-data/fieldboard.db",
+    "migrationsDir": "migrations"
+  },
+  "auth": {
+    "provider": "none"
+  },
+  "ports": {
+    "preferredBackendPort": 0
+  }
+}

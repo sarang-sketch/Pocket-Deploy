@@ -2,7 +2,10 @@
   "name": "pocketdeploy-browser-checks",
   "private": true,
   "scripts": {
-    "test": "node review.mjs"
+    "test": "node run-all.mjs",
+    "test:review": "node review.mjs",
+    "test:features": "node features.mjs",
+    "test:fullstack": "node fullstack.mjs"
   },
   "devDependencies": {
     "playwright": "1.66.1"

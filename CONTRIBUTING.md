@@ -18,10 +18,14 @@ The dashboard opens on this computer. Sharing starts only when you choose
 Press Ctrl+C to stop. Restart after changing HTML, CSS or JavaScript: Go embeds
 those files in the executable.
 
-- `internal/bundle` imports, checks, serves and exports a snapshot of the site.
-- `internal/web` runs the dashboard, the preview and the guest review session.
-- `internal/web/static`, `guest` and `sample` contain the browser interfaces
-  and the example. Keep these usable without an internet connection.
+- `internal/bundle` imports, checks, serves, fingerprints, diffs, exports single-file HTML bundles, merges `pocketdeploy-data/v1` backups, and exports deterministic ZIPs.
+- `internal/packet` reads, verifies, sanitizes, and renders portable `.pocketreview` packets and Markdown reports.
+- `internal/manifest` validates `pocketdeploy-app/v1` full-stack manifests, SQLite migrations, runtime binaries, and Google profile configurations.
+- `internal/runtime` supervises opt-in backend processes with secret redaction, health checks, process-tree cleanup, and a single-origin reverse proxy.
+- `internal/mcp` implements the zero-dependency stdio JSON-RPC 2.0 MCP server (`pocketdeploy mcp`).
+- `internal/web` runs the dashboard, multi-project workspace, isolated previews, full-stack runtime endpoints, and guest review session.
+- `internal/web/static`, `guest` and `sample` contain the browser interfaces and the Weekend vote example. Keep these usable without an internet connection.
+- `examples/fullstack-board` contains the zero-dependency FieldBoard full-stack example (Python stdlib + SQLite + migrations).
 
 ## Before opening a pull request
 
@@ -47,12 +51,22 @@ npm test
 ```
 
 On Linux, use `npx playwright install --with-deps chromium` if browser
-dependencies are missing. This runs the real executable, imports a folder,
-sends a marked draft after rotating the view and verifies the fix on a second
-build. It also exercises a standalone quote, stops PocketDeploy and serves the
-extracted export from an independent Python server. A fresh browser votes and
-reloads the site. These checks only use loopback. Node, Python and Chromium
-are test tools, not app dependencies.
+dependencies are missing. `npm test` runs four automated suites (`review.mjs`,
+`features.mjs`, `fullstack.mjs` and `recheck.mjs --audit`) against the real executable on loopback:
+marked phone/local feedback, build updates & comparison, `.pocketreview`
+packet save/verify/mismatch handling, offline `file://` single-file HTML export
+with portable data merge conflict detection, Track B FieldBoard scan & run
+with SQLite restart persistence, multi-project workspace switching, CLI flags,
+and stdio MCP JSON-RPC tools. Node, Python and Chromium are test/example tools,
+not dependencies of the static review binary.
+
+For a packaged build, use `npm test -- <path-to-extracted-executable>`.
+Run `node recheck.mjs --capacity` separately for 1, 5 and 10 local reviewers
+and `node recheck.mjs --workspace` for 12 larger sites with repeated updates
+and removals. Both accept a final executable path. These runs measure local
+behavior; repeat QR sharing on actual phones before making network claims.
+Browser tests write screenshots to temporary storage. Set
+`PD_UPDATE_SCREENSHOTS=1` only when refreshing the FieldBoard image in docs.
 
 For interface changes, try the affected flow with a keyboard and at a narrow
 phone width. Use **Try a review on this computer** to test feedback without
@@ -72,8 +86,8 @@ With Go on your PATH and Python 3.10 or newer, run this from the repository
 root (use `python3` if needed):
 
 ```sh
-python scripts/release.py v0.2.0
-python scripts/verify_release.py v0.2.0
+python scripts/release.py v0.4.0
+python scripts/verify_release.py v0.4.0
 ```
 
 This builds six archives in `dist/` (Windows, macOS and Linux for amd64 and

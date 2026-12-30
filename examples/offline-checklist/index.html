@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>Trip Checklist</title>
+  <link rel="stylesheet" href="app.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="4"/>
+            <path d="m8.5 12.2 2.4 2.4 4.8-5.1"/>
+          </svg>
+        </span>
+        <div>
+          <h1>Trip Checklist</h1>
+          <p class="subtitle">Offline packing list saved on this device</p>
+        </div>
+      </div>
+      <div class="progress-badge" id="progress-badge" aria-live="polite">
+        <span id="progress-text">0 of 0 packed</span>
+      </div>
+    </header>
+
+    <section class="card composer" aria-labelledby="add-heading">
+      <h2 id="add-heading" class="sr-only">Add checklist item</h2>
+      <form id="add-form" novalidate>
+        <div class="field-row">
+          <div class="field grow">
+            <label for="item-input">Item to pack</label>
+            <input
+              id="item-input"
+              name="item"
+              type="text"
+              maxlength="120"
+              placeholder="e.g. Passport, phone charger, rain jacket"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <div class="field category-field">
+            <label for="item-category">Category</label>
+            <select id="item-category" name="category">
+              <option value="Essentials">Essentials</option>
+              <option value="Clothing">Clothing</option>
+              <option value="Tech">Tech</option>
+              <option value="Documents">Documents</option>
+            </select>
+          </div>
+        </div>
+        <div class="composer-actions">
+          <button type="submit" class="btn-primary" id="add-btn">Add item</button>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </div>
+      </form>
+      <div class="quick-adds" aria-label="Quick suggestions">
+        <span class="quick-label">Quick add:</span>
+        <button type="button" class="chip" data-quick="Passport" data-cat="Documents">+ Passport</button>
+        <button type="button" class="chip" data-quick="Phone charger" data-cat="Tech">+ Phone charger</button>
+        <button type="button" class="chip" data-quick="Rain jacket" data-cat="Clothing">+ Rain jacket</button>
+        <button type="button" class="chip" data-quick="Water bottle" data-cat="Essentials">+ Water bottle</button>
+      </div>
+    </section>
+
+    <section class="card list-card" aria-labelledby="list-heading">
+      <div class="toolbar">
+        <h2 id="list-heading">Packing items</h2>
+        <div class="toolbar-controls">
+          <div class="filters" role="group" aria-label="Filter items" id="filter-group">
+            <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-filter="open" aria-pressed="false">To pack</button>
+            <button type="button" class="filter-btn" data-filter="done" aria-pressed="false">Packed</button>
+          </div>
+          <button type="button" class="btn-ghost" id="clear-packed" disabled>Clear packed</button>
+        </div>
+      </div>
+
+      <ul id="checklist" class="checklist" aria-label="Trip checklist items"></ul>
+
+      <div id="empty-state" class="empty-state">
+        <p class="empty-title" id="empty-title">Your checklist is empty</p>
+        <p class="empty-hint" id="empty-hint">Add an item above or tap a quick suggestion to start packing.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Saved automatically in browser storage (<code>trip_checklist_v1</code>). Works completely offline.
+    </footer>
+
+    <p id="live-status" class="sr-only" aria-live="polite"></p>
+  </main>
+</body>
+</html>

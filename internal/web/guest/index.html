@@ -58,6 +58,39 @@
         </button>
         <button type="button" id="removeMark" hidden>Remove</button>
       </div>
+      <details id="moreContext">
+        <summary>Add page, category or steps (optional)</summary>
+        <div class="detailsBody">
+          <div class="field">
+            <label for="route">Page / route</label>
+            <input id="route" type="text" maxlength="200" placeholder="/about" inputmode="url" autocomplete="off" spellcheck="false" aria-describedby="routeHint routePreview">
+            <p id="routeHint" class="hint">Query strings and #fragments are removed before sending.</p>
+            <p id="routePreview" class="routePreview" aria-live="polite" hidden></p>
+          </div>
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="">None</option>
+              <option value="visual">Visual</option>
+              <option value="interaction">Interaction</option>
+              <option value="content">Content</option>
+              <option value="performance">Performance</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="steps">Reproduction steps</label>
+            <textarea id="steps" maxlength="500" rows="2" placeholder="Optional steps to reach this view"></textarea>
+          </div>
+          <div class="field">
+            <label class="diagToggle">
+              <input type="checkbox" id="includeDiagnostics">
+              <span>Include diagnostic summary (failed local assets &amp; timing)</span>
+            </label>
+            <p class="hint">Failed local requests observed in this preview session are only attached when checked.</p>
+            <div id="diagPreview" class="diagPreview" aria-live="polite" hidden></div>
+          </div>
+        </div>
+      </details>
       <p id="context"></p>
       <p id="error" role="alert" hidden></p>
       <button type="submit" id="send" disabled>Send note</button>

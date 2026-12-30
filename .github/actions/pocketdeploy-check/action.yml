@@ -1,0 +1,188 @@
+name: PocketDeploy Check
+description: Check a built static site, optionally verify a .pocketreview packet and export an offline single-file HTML bundle, and upload the reports as a workflow artifact.
+
+inputs:
+  site-path:
+    description: Path to a built website folder, HTML file, or ZIP.
+    required: true
+  packet-path:
+    description: Optional path to a .pocketreview packet to verify against site-path.
+    required: false
+    default: ''
+  include-packet:
+    description: Explicitly copy a verified matching .pocketreview packet into the uploaded workflow artifact (review notes become readable to anyone who can view CI artifacts).
+    required: false
+    default: 'false'
+  include-report:
+    description: Include reviewer note text in review-report.md only for a verified matching packet.
+    required: false
+    default: 'false'
+  strict:
+    description: Fail when check --strict or bundle-html --strict reports warnings.
+    required: false
+    default: 'false'
+  bundle-html:
+    description: Export a Track A offline single-file HTML bundle and JSON compatibility report.
+    required: false
+    default: 'false'
+  portable-data:
+    description: Include the optional browser-storage backup/restore helper when bundle-html is true.
+    required: false
+    default: 'false'
+  artifact-name:
+    description: Name of the uploaded GitHub Actions artifact containing generated reports.
+    required: false
+    default: 'pocketdeploy-report'
+  go-version:
+    description: Go version used to build PocketDeploy from source.
+    required: false
+    default: '1.26.x'
+
+outputs:
+  status:
+    description: Preflight compatibility status reported by check --json.
+    value: ${{ steps.run.outputs.status }}
+  fingerprint:
+    description: Deterministic content fingerprint for site-path.
+    value: ${{ steps.run.outputs.fingerprint }}
+  report-path:
+    description: Path to review-report.md, or empty unless explicitly requested and verified.
+    value: ${{ steps.run.outputs.report-path }}
+  html-path:
+    description: Path to the generated site-offline.html, or empty if bundle-html was false.
+    value: ${{ steps.run.outputs.html-path }}
+  packet-verified:
+    description: Whether the optional .pocketreview packet matched site-path ('true' or 'false').
+    value: ${{ steps.run.outputs.packet-verified }}
+  packet-artifact-path:
+    description: Path to the copied verified .pocketreview artifact inside the upload folder, or empty if omitted or mismatched.
+    value: ${{ steps.run.outputs.packet-artifact-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version: ${{ inputs.go-version }}
+
+    - name: Build and run PocketDeploy checks
+      id: run
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        SITE_PATH: ${{ inputs.site-path }}
+        PACKET_PATH: ${{ inputs.packet-path }}
+        INCLUDE_PACKET: ${{ inputs.include-packet }}
+        INCLUDE_REPORT: ${{ inputs.include-report }}
+        STRICT_MODE: ${{ inputs.strict }}
+        BUNDLE_HTML: ${{ inputs.bundle-html }}
+        PORTABLE_DATA: ${{ inputs.portable-data }}
+      run: |
+        set -euo pipefail
+
+        repo_root="$(cd "${ACTION_PATH}/../../.." && pwd)"
+        bin_dir="${RUNNER_TEMP}/pocketdeploy-bin"
+        out_dir="${RUNNER_TEMP}/pocketdeploy-report"
+        rm -rf "$bin_dir" "$out_dir"
+        mkdir -p "$bin_dir" "$out_dir"
+
+        case "${RUNNER_OS:-Linux}" in
+          Windows) bin="${bin_dir}/pocketdeploy.exe" ;;
+          *) bin="${bin_dir}/pocketdeploy" ;;
+        esac
+
+        (cd "$repo_root" && go build -trimpath -o "$bin" .)
+
+        failed=0
+
+        check_args=(check --json)
+        if [[ "$STRICT_MODE" == "true" ]]; then
+          check_args+=(--strict)
+        fi
+        check_args+=("$SITE_PATH")
+        check_json="${out_dir}/check-report.json"
+        if ! "$bin" "${check_args[@]}" > "$check_json"; then
+          failed=1
+        fi
+
+        if command -v python3 >/dev/null 2>&1; then
+          py=python3
+        else
+          py=python
+        fi
+
+        if [[ -s "$check_json" ]]; then
+          "$py" - "$check_json" "$GITHUB_OUTPUT" <<'PY'
+        import json, sys
+        with open(sys.argv[1], "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        def clean(value):
+            return str(value or "").replace("\r", " ").replace("\n", " ")
+        with open(sys.argv[2], "a", encoding="utf-8") as out:
+            out.write(f"status={clean(data.get('status'))}\n")
+            out.write(f"fingerprint={clean(data.get('fingerprint'))}\n")
+        PY
+        fi
+
+        report_path=""
+        packet_verified="false"
+        packet_artifact_path=""
+        if [[ -n "$PACKET_PATH" ]]; then
+          verify_json="${out_dir}/verify-report.json"
+          if "$bin" review verify --packet "$PACKET_PATH" --json "$SITE_PATH" > "$verify_json"; then
+            packet_verified="true"
+            if [[ "$INCLUDE_PACKET" == "true" ]]; then
+              packet_artifact_path="${out_dir}/review.pocketreview"
+              cp "$PACKET_PATH" "$packet_artifact_path"
+            fi
+          else
+            failed=1
+          fi
+          if [[ "$packet_verified" == "true" && "$INCLUDE_REPORT" == "true" ]]; then
+            report_path="${out_dir}/review-report.md"
+            if ! "$bin" review report --packet "$PACKET_PATH" --site "$SITE_PATH" -o "$report_path"; then
+              failed=1
+              report_path=""
+            fi
+          fi
+        fi
+
+        html_path=""
+        if [[ "$BUNDLE_HTML" == "true" ]]; then
+          html_out="${out_dir}/site-offline.html"
+          bundle_report="${out_dir}/bundle-report.json"
+          bundle_args=(bundle-html --report "$bundle_report" -o "$html_out")
+          if [[ "$STRICT_MODE" == "true" ]]; then
+            bundle_args+=(--strict)
+          fi
+          if [[ "$PORTABLE_DATA" == "true" ]]; then
+            bundle_args+=(--portable-data)
+          fi
+          bundle_args+=("$SITE_PATH")
+          if "$bin" "${bundle_args[@]}"; then
+            html_path="$html_out"
+          else
+            failed=1
+          fi
+        fi
+
+        {
+          echo "report-path=${report_path}"
+          echo "html-path=${html_path}"
+          echo "packet-verified=${packet_verified}"
+          echo "packet-artifact-path=${packet_artifact_path}"
+        } >> "$GITHUB_OUTPUT"
+
+        if [[ "$failed" -ne 0 ]]; then
+          echo "::error::PocketDeploy check failed. Inspect the uploaded artifact for details."
+          exit 1
+        fi
+
+    - name: Upload PocketDeploy report artifact
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ runner.temp }}/pocketdeploy-report
+        if-no-files-found: warn

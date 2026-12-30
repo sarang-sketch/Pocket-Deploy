@@ -9,6 +9,11 @@ record of the feedback for the author.
 [Implementation](#3-implementation) · [Verification](#4-verification) ·
 [Troubleshooting](#5-troubleshooting) · [Release](#6-release) · [Roadmap](#7-roadmap)
 
+[Vision and status](#product-vision-and-current-boundary) ·
+[Remaining work](#what-must-be-built-next) ·
+[Launch direction](#recommended-launch-direction) ·
+[Execution brief](#product-lead-execution-brief)
+
 ## Why we built it
 
 A reviewer writes, “I can’t tell how long that hike is.” The author needs to
@@ -32,6 +37,420 @@ an independent example. Its pricing rules never enter the review server.
 PocketDeploy runs locally. It has no account service, public relay, source
 compiler, persistent inbox or hosting account. A browser preview tests layout
 and behavior; it does not reproduce a different device's engine or hardware.
+
+## Product-lead execution brief
+
+The supplied `prompt.md` is an execution process for future product work, not
+a list of capabilities that PocketDeploy already provides. Use this section
+with that prompt so research, implementation and claims remain grounded in the
+repository.
+
+### Before changing a feature
+
+1. Read the repository instructions, README, roadmap, license, contribution
+   guide, recent changes, relevant code and tests. Treat uncommitted work as
+   part of the user's project and preserve it.
+2. Follow the public quickstart as a newcomer. Complete the main task, repeat
+   it as a returning user and exercise one realistic failure and recovery path.
+   Record observed steps, timing or another useful baseline, and the point at
+   which a person might quit.
+3. Write the friction in this form:
+
+   > When ___ happens, ___ needs to ___, but today ___ gets in the way.
+
+4. Label internal observations, user feedback, market evidence and hypotheses
+   separately. Do not invent research, reviews, metrics or novelty. If current
+   public research is unavailable, say that the market conclusion is a
+   hypothesis and use the local repository evidence.
+
+### Choosing a signature improvement
+
+Generate at least three materially different approaches before committing:
+
+- Remove a step that users currently accept as necessary.
+- Use an existing PocketDeploy strength—local sharing, marked feedback or
+  build handoff—to solve a problem competitors handle poorly.
+- Borrow a proven interaction from another field and adapt it to review work.
+
+Compare each approach with simply fixing the largest current friction. Judge
+pain relieved, frequency, evidence, distinctiveness, discoverability,
+feasibility and long-term maintenance. Record the strongest way the preferred
+idea could fail and the cheapest experiment that would disprove it. Prototype
+the uncertain part first.
+
+The decision brief must name the user, evidence, selected idea, rejected
+alternative, 30-second demonstration and measurable acceptance criteria. Do
+not call the idea new until the repository and relevant public sources have
+been checked.
+
+### Current decision record
+
+**User.** A developer reviewing a built website with another person on a real
+phone.
+
+**Local evidence.** The repository's browser flow verifies QR/local review,
+marked feedback, build updates, resolve/reopen, Markdown export, ZIP export and
+independent hosting. The current review state lives in the running process;
+the author can save Markdown, but there is no portable, reopenable review file.
+
+**Friction statement.** When a developer returns to a review or sends it into
+code review, they need the original project and a live PocketDeploy process,
+but today the review state is not a portable, reopenable artifact.
+
+**Historical context (v0.2/v0.3 prototype note):** When this journal began,
+review state lived only in memory. That prototype motivated versioned
+`.pocketreview` packets storing the project fingerprint, build metadata,
+notes (each optionally carrying sanitized `route`, `category`, and reproduction
+`steps`), viewport, and marked spot. Reopen it on another machine, verify it
+against the project, and export the report without keeping the original
+PocketDeploy process alive.
+
+**Why this direction.** It extends the existing marked-feedback and build
+handoff strengths, gives a returning user a concrete reason to come back, and
+creates a useful artifact for a future GitHub issue or pull request. Universal
+full-stack packaging was deferred because it requires runtime discovery,
+process supervision, database lifecycle, credentials and platform support.
+A full visual-diff system was deferred because it adds screenshot, browser
+engine and baseline-maintenance complexity before the review state itself is
+portable.
+
+**30-second demonstration.** Start a review of Weekend vote, have a reviewer
+mark the hiking row, save `weekend-vote.pocketreview`, close PocketDeploy, open
+the packet on another machine against the same build, and show the note at the
+recorded viewport. Change the build, reopen the packet, and export a report
+that identifies the original build and the new verification state.
+
+**Acceptance criteria.** The first prototype must save and reopen a packet on a
+clean machine, preserve the note/viewport/route/mark, verify a content
+fingerprint, reject a mismatch with an actionable message, and export the same
+Markdown information that the current Save action produces. It must never
+include an invitation URL, cookies, credentials or site source bytes unless the
+user explicitly chooses a bundled review copy.
+
+### Build, challenge and hand off the change
+
+Implement the smallest complete version, including empty, slow, invalid and
+recovery states. Preserve user data, accessibility, compatibility and the MIT
+license. Keep the core usable without a new paid dependency, account or
+tracking. Test the clean-start workflow, the hardest failure case and the
+existing behavior most at risk. Repeat the baseline task and report measured
+differences, regressions, estimates and untested platforms separately.
+
+Update the README and quickstart around the user outcome when the feature is
+ready. Finish the change with: what changed, why it matters, how to try it,
+before/after evidence, checks run, remaining risks and the next experiment.
+
+### Neutral five-user test
+
+Give five target users this exact task without coaching:
+
+> You received a built website with a mobile issue. Use PocketDeploy to let a
+> teammate find one problem, save the review, reopen it later and show whether
+> the next build fixed the same issue.
+
+Observe time to first useful preview, time to first QR or local review, whether
+the user understands the mark and build labels, whether they can recover from
+closing the app, and whether the exported report is usable without explanation.
+Do not lead them toward the packet or explain the intended workflow. Reconsider
+the feature if fewer than four of five users complete the task, if two or more
+lose or misread review state, or if the packet does not save meaningful time
+compared with the current Markdown workflow.
+
+## Product vision and current boundary
+
+This section records the original product conversation so that future engineers
+and coding agents can recover the intent without relying on chat history. It
+also separates the promises that belong to the current review product from the
+larger ideas that still need design and implementation.
+
+### The original promise
+
+The long-term idea is to make a web application as easy to share as a PDF:
+drop a compatible project into PocketDeploy, choose an output, and give the
+result to another person. The recipient should be able to open it with little
+or no setup.
+
+The conversation described two related product tracks:
+
+1. **Offline single-file application.** An application that is genuinely
+   self-contained can be bundled into one `.html` file, shared by email,
+   messaging or removable media, and opened in a browser without hosting,
+   installation, API keys or a monthly service. Local data may be stored in the
+   browser. The file can only provide the behavior and data model that fit
+   inside the browser; it cannot silently create a server, a shared account
+   system or a remote service.
+2. **Scan & Run portable project.** A larger project can run on the author's
+   computer as a supervised local application. PocketDeploy starts the
+   compatible frontend, backend and local database, then creates a QR link so
+   phones on the same trusted network can use it. Multiple visitors can share
+   the same local service while the computer remains on. The QR link stops
+   working when the host process or computer stops.
+
+The earlier conversation also mentioned native outputs (`.exe`, `.app`,
+`.AppImage`, `.apk` and an iOS app or web app). These are possible packaging
+targets for compatible projects, not automatic consequences of importing any
+web repository. Each target needs its own runtime, signing, permissions and
+verification work.
+
+### Product principles
+
+- Make the first useful action obvious: choose a compatible project, preview
+  it, scan the QR code when a phone is useful, and inspect the exported result.
+- Give an honest compatibility report before creating an artifact. A graceful
+  unsupported result is better than a package that appears to work and loses
+  data or credentials.
+- Keep the local-first path private and inspectable. The author owns the bytes,
+  review notes and runtime process; there is no hidden relay or telemetry in
+  the core workflow.
+- Make the interface calm, fast and accessible on a laptop and a phone. The
+  site under review should remain the primary visual surface.
+- Build open-source trust into the release process: reproducible checks,
+  readable documentation, explicit permissions and signed artifacts when
+  native packaging begins.
+- Differentiate through the complete workflow—review, instant phone access,
+  compatibility feedback and packaging—rather than claiming that any web
+  repository can become every platform's application.
+
+### Promise status
+
+| Capability | Status in this repository | Engineering meaning |
+| --- | --- | --- |
+| Run a built static site in a local dashboard | **Implemented** | Import a folder, HTML file or ZIP with a root `index.html`. |
+| Review from a second browser on the same computer | **Implemented** | The local reviewer tab uses the same review flow as a phone. |
+| Scan a QR code from a phone on trusted Wi-Fi | **Implemented for static sites** | The laptop serves the snapshot and review shell; the QR is a private local invitation, not a public URL. |
+| Collect notes, viewport sizes and marked spots | **Implemented** | Notes record device, dimensions, marked spot, route, category and optional reproduction steps, and can be exported as Markdown or saved in a `.pocketreview` packet. |
+| Save, reopen and verify portable review packets (`.pocketreview`) | **Implemented** | Versioned packets store project fingerprint, build metadata and feedback without live links, cookies, credentials or site source bytes; verify/report via CLI or reopen with `--packet`. |
+| Route, category, reproduction steps and opt-in diagnostics | **Implemented** | Reviewers can attach route, category and reproduction steps; opt-in diagnostics record sanitized failed local HTTP requests, preview iframe load timing, and device pixel ratio (DPR) only when explicitly enabled — not cross-origin JS console errors. |
+| Carry notes into a corrected build with before/after comparison | **Implemented** | **Update build** preserves notes, route, viewport and routing; compare builds side by side with the original viewport, route and mark intact. **Start fresh** clears the review. |
+| JSON CLI reporting and reusable GitHub Action | **Implemented** | `check`, `pack`, `bundle-html`, `review verify`, `review report`, `manifest check` and `data merge` support structured `--json` output, and `.github/actions/pocketdeploy-check/action.yml` uploads reports and optional offline bundles as PR artifacts. |
+| Export a clean website ZIP | **Implemented** | The ZIP contains the accepted site files and no review controls or notes. |
+| Multi-project workspace | **Implemented** | Launch up to 12 independent projects in one dashboard (`pocketdeploy path1 path2 ...`) with isolated snapshots and review state. |
+| Export a compatible Track A project as one self-contained HTML file | **Implemented** | `bundle-html` bundles compatible local HTML, CSS, JS, images and fonts into one HTML file alongside a compatibility report; external APIs and server routes are reported as unsupported/degraded. |
+| Persist application data inside a portable file | **Implemented (opt-in helper)** | `bundle-html --portable-data` adds a versioned `pocketdeploy-data/v1` browser-storage backup helper with deterministic entry hashing; automatic server persistence is intentionally out of scope for standalone HTML files. |
+| Cross-file data merge engine | **Implemented** | `pocketdeploy data merge` deterministically merges `pocketdeploy-data/v1` backups from the same app fingerprint, preserves local values on divergent edits, reports conflicts explicitly, supports `--fail-on-conflict` and `--json`, and never overwrites `-o`. |
+| Track B manifest, process supervisor, SQLite migrations & single-origin proxy | **Implemented** | Opt-in `pocketdeploy-app/v1` manifest (`manifest check`, `run [--trust]`), dashboard approval gate, direct argv execution (no shell wrappers), secret redaction, SQLite WAL migration ledger reference (`examples/fullstack-board`), and single-origin `/api/*` reverse proxy. |
+| Full-stack Scan & Run with shared local state | **Implemented** | Verified with the zero-dependency FieldBoard example (static frontend + Python stdlib API + SQLite); restarts preserve the database and shutdown retires the QR link. Docker/Compose/PostgreSQL emit explicit fallback notes rather than auto-launching containers. |
+| Google login | **Requires OAuth config & internet** | Validated locally via `manifest check --lan-ip` (env var presence, callback path, `allowedOrigins`, LAN-IP warning), but live sign-in is not automatic and requires OAuth client configuration, exact redirect URLs, and internet access. |
+| Google-managed database & Cloud Run deployment | **Validator & auth-gated MCP plan; requires live Google project & credentials** | Distinguishes Firestore, Realtime Database, and Cloud SQL locally (rules/migrations/emulators). Live provisioning or deployment requires a Google project, credentials, billing/quotas, and explicit user-approved provider CLI execution. |
+| Real-time external SaaS (payments, messaging, live AI APIs) | **External services only** | Declared via `services[]` env key names in the manifest; requires reachable external services and credentials. An offline HTML file cannot provide them by itself. |
+| Native `.exe`/`.app`/`.AppImage`/`.apk`/`.ipa` packaging of arbitrary user apps | **Not implemented** | Requires platform-specific toolchains, permissions, signing, and device testing. |
+| Agent layer (`SKILL.md` + stdio MCP `deploy_site` gate) | **Implemented** | `pocketdeploy mcp` exposes `check_site`, `verify_packet`, `bundle_offline_html`, `validate_manifest`, and authorization-gated `deploy_site` (`awaiting_authorization` → `provider_adapter_required`, `url: ""`). Paired with `skills/pocketdeploy/SKILL.md`. |
+
+Do not claim live Google OAuth, silent cloud deployment, offline external SaaS,
+or native app-store/installer packaging of arbitrary web apps — those require
+external configuration, credentials, or platform toolchains.
+
+### What must be built next
+
+#### Track A: Offline single-file export
+
+This track is for applications that can run entirely in a browser without a
+server. The first implementation should accept an already-built static site and
+produce a deterministic, self-contained HTML artifact.
+
+- Define an explicit compatibility profile: local assets, JavaScript, CSS,
+  browser storage and client-side routing are allowed; server routes, secret
+  environment variables, external APIs and server-side rendering are reported
+  as unsupported or degraded.
+- Bundle referenced scripts, styles, images, fonts and other permitted assets
+  into one file. Preserve MIME types and fail with an actionable report when a
+  resource cannot be embedded safely.
+- Add an application-owned data layer for portable local state. Define export,
+  import, backup and version metadata before attempting cross-file merging.
+- Add a preview that runs with network access disabled so offline claims are
+  tested rather than inferred from a successful local load.
+- Define share and merge semantics for application data. Merging must be
+  deterministic, explain conflicts and never overwrite a newer record silently.
+- Produce a compatibility report alongside the HTML file and keep unsupported
+  features visible to the author.
+
+The acceptance test is an exported file copied to a clean machine, opened in a
+browser with the network disabled, used to create data, closed and reopened,
+and verified to retain that data without PocketDeploy running.
+
+#### Track B: Scan & Run full-stack projects
+
+This track is for projects that need a backend or database and therefore remain
+running on the author's computer. It should be opt-in and manifest-driven; a
+repository must declare how it starts instead of allowing arbitrary commands
+to run merely because a folder was dropped into the UI.
+
+- Define a versioned project manifest describing frontend build/output,
+  backend start command, supported runtime versions, database type and
+  migrations, required ports, health checks and safe environment variables.
+- Build a process supervisor that starts dependencies in order, captures logs,
+  detects crashes, assigns ports and shuts every child process down cleanly.
+- Choose an embedded database strategy for supported projects, beginning with
+  a file-backed database such as SQLite. Run migrations explicitly and show
+  the database location and lifetime to the author.
+- Keep secrets outside generated artifacts. Environment values must be
+  supplied through a local secret store or an explicit prompt and must never
+  be placed in a QR URL, HTML export or release archive.
+- Extend Scan & Run so the QR invitation reaches the frontend and backend
+  through one controlled origin. Show active visitors, stop the invitation,
+  and retire old links when the project changes.
+- Add a compatibility check and a clear fallback for projects that require
+  Docker, native services, privileged ports or unsupported runtimes.
+
+The acceptance test is a sample full-stack project with a frontend, backend and
+local database. A fresh Windows machine runs it from the packaged application,
+two phones on the same trusted Wi-Fi can create and read shared records, a
+backend restart preserves the database, and stopping the host invalidates the
+QR invitation.
+
+#### Authentication and external services
+
+Google Auth belongs to a configured full-stack deployment, not to an offline
+HTML export. The implementation must require an OAuth client ID, client secret
+handling, allowed origins and exact redirect URLs for each environment. Local
+LAN access needs an explicit callback strategy; a phone resolving the laptop's
+private IP is a different origin from `localhost`. The UI should report a
+configuration error with the missing value and provider URL rather than claim
+that authentication is ready.
+
+#### Google-backed full-stack profile
+
+The full-stack roadmap must cover the complete application path when a project
+chooses Google-managed services. Treat this as a provider profile with explicit
+configuration, not as a promise that any repository can be converted
+automatically.
+
+| Layer | Supported design target | Required behavior |
+| --- | --- | --- |
+| Frontend | Built web application served by PocketDeploy locally or by the selected Google host | Inject only public configuration; keep private keys out of browser assets. |
+| Authentication | Google sign-in through Firebase Authentication or a configured Google OAuth client | Register exact origins and redirect URLs for local, preview and production environments; show configuration errors before launch. |
+| Database | One declared choice: Cloud Firestore, Firebase Realtime Database or Cloud SQL | Validate the project configuration, run rules or migrations explicitly, show where data lives, and preserve data across application restarts. |
+| Backend | A declared local server, Firebase Cloud Functions or a Cloud Run service | Start it after dependencies, expose health status, capture logs and stop it cleanly. Never infer arbitrary start commands from filenames. |
+| Files and media | Firebase Cloud Storage or an explicitly configured object store | Apply access rules, report quota/credential failures and keep uploaded data outside portable HTML artifacts. |
+| Realtime behavior | Firestore listeners, Realtime Database or an explicitly declared message service | Verify multi-client updates in the emulator or deployed environment; do not claim realtime support from a static preview. |
+| Secrets | Local secret store for Scan & Run; Google Secret Manager or provider secrets for deployment | Never place secrets in a QR URL, generated HTML, ZIP, log or client bundle. |
+| Local testing | [Firebase Local Emulator Suite](https://firebase.google.com/docs/emulator-suite) when the project uses Firebase services | Test Auth, database rules, storage and functions together before network deployment. |
+| Hosting | A selected Google-hosted target such as Firebase Hosting/App Hosting or Cloud Run | Return the deployment URL, service identity, environment and logs; document billing and quota requirements. |
+
+The manifest must name the database product and environment. Firestore,
+Realtime Database and Cloud SQL have different data models, security rules,
+migration procedures and offline behavior, so PocketDeploy must not present
+them as interchangeable. Database setup must be reviewable before any data is
+created or migrated.
+
+The first Google-backed acceptance project should include a web frontend, a
+small backend endpoint, Google sign-in, one protected user record, one shared
+realtime record and a file upload. It must run against local emulators where
+available, fail with actionable messages when credentials are absent, and
+deploy only after the user approves the target project and environment. Two
+clients must see the permitted shared update, a user must be unable to read
+another user's protected record, and restarting the backend must leave the
+database intact.
+
+Payments, live AI calls, email, realtime relays and shared accounts follow the
+same rule: they remain external services with their own credentials, network
+requirements and operational ownership. A future deploy tool may configure
+them for a supported provider, but the packaging layer must not copy secrets
+into a portable artifact.
+
+#### Native outputs and agent deployment
+
+Native packaging should start only after a project manifest and runtime
+supervisor exist. Each target needs a separate build and verification path:
+
+| Target | First useful result | Required proof |
+| --- | --- | --- |
+| Windows | Signed `.exe` or archive that starts the supported runtime bundle | Clean-machine launch, firewall behavior, upgrade and uninstall checks |
+| macOS | `.app` or notarized archive | Gatekeeper, permissions, signing and arm64/amd64 checks |
+| Linux | AppImage or distribution archive | Runtime discovery, executable permissions and clean-machine launch |
+| Android | Debug APK for a supported web/runtime profile | Install, permissions, offline behavior and network callback checks |
+| iOS | A supported web app or signed app workflow | Apple signing, entitlement, storage and OAuth callback checks |
+| Browser | Single HTML file for Track A projects | Network-disabled persistence and compatibility report |
+
+An agent integration should be a separate layer. A `SKILL.md` can explain the
+workflow, while a typed `deploy_site` tool performs validation, packaging and a
+provider API call. The tool must return a structured URL, artifact paths,
+warnings and logs, and must require explicit authorization for credentials and
+external deployment. A skill alone does not execute a repository or make an
+unsupported project deployable.
+
+### Recommended launch direction
+
+If this were our product, the first public release would make one promise
+exceptionally well:
+
+> Before publishing a built website, test it on a real phone, capture exactly
+> what went wrong, verify the fix, and hand off a clean artifact.
+
+That is a sharper product than a tool that claims to turn every repository into
+an executable, mobile app and hosted service. The current review engine is a
+credible foundation for this promise and already has a useful differentiator:
+the note records a viewport and a marked position that the author can revisit
+on the corrected build.
+
+#### Keep and strengthen for the first public release
+
+- Keep the one-executable, local-first start. The first useful review should
+  take less than a minute from launch to QR scan.
+- Keep the phone QR flow, local review tab, feedback inbox, marked spots,
+  viewport presets, build handoff and clean ZIP export.
+- Keep privacy as a product feature: no account, relay or hidden telemetry is
+  needed for the core workflow.
+- Make the sample and the first-run guide excellent enough that a new user can
+  complete a review without reading the engineering guide.
+- Resolve the product name before publishing. A searchable name matters for
+  discovery, and the repository already records collisions with existing
+  PocketDeploy projects.
+
+#### Add in this order
+
+1. **Portable review packet.** Save the project fingerprint, build metadata,
+   notes, viewport, route and optional steps in a versioned `.pocketreview`
+   file. Reopen it on another machine against the same build, reject a
+   mismatch clearly and export a self-contained Markdown report.
+2. **Route and reproduction context.** Let a reviewer record the page or route,
+   short reproduction steps and whether the issue is visual, interaction,
+   content or performance. Keep the current marked spot as the fast path.
+3. **Build comparison.** Show the same note against Build 1 and Build 2 with a
+   simple before/after view. Preserve the original viewport and route so the
+   author can verify the same state.
+4. **Useful diagnostics (implemented honestly).** During the preview session,
+   PocketDeploy observes failed local HTTP paths and attaches them alongside
+   iframe load timing and DPR only when the reviewer checks the diagnostics
+   box; cross-origin JS console errors, site content, and credentials are not
+   captured.
+5. **Developer handoff.** Add a JSON CLI mode and a GitHub Action that uploads
+   the review packet and Markdown report as a build artifact. A later GitHub
+   integration can comment on a pull request after the user authorizes it.
+6. **Single-file export.** Implement Track A only for projects that pass the
+   offline compatibility profile. Treat the compatibility report as part of
+   the product, not an edge case.
+7. **Scan & Run full-stack.** Implement Track B only after the static review
+   workflow has real users and a versioned project manifest is stable.
+8. **Native packages and cloud deployment.** Add these as provider- and
+   platform-specific adapters after the runtime and security model are proven.
+
+#### Defer from the launch promise
+
+Keep universal repository execution, automatic backend and database discovery,
+Google Auth setup, native mobile builds, public hosting and arbitrary command
+execution out of the first release claim. They introduce security, runtime,
+credential, signing and support obligations that would distract from the
+review workflow and make failures harder to explain.
+
+#### Launch quality gates
+
+Before publishing the first release, verify these user-visible outcomes:
+
+| Moment | Target |
+| --- | --- |
+| Launch to first sample preview | Under 60 seconds on a clean supported machine |
+| Phone scan to first page | Under 10 seconds on a normal trusted Wi-Fi network |
+| Reviewer note to host inbox | Visible within two seconds under normal local conditions |
+| Update build and revisit a note | The original viewport, route and mark remain identifiable |
+| Exported ZIP | Serves independently after PocketDeploy exits and contains no review controls |
+| Offline compatibility claim | Proven with network access disabled, not inferred from a local load |
+| Release trust | Checksums, reproducible verification and clear platform instructions |
+
+Growth should come from a short demo, a reliable first experience, useful
+reports that teams can attach to code review, and users showing the QR workflow
+to other developers. GitHub Trending is an outcome of that adoption loop; it
+is not a feature that can be promised in the repository.
 
 ## Try the workflow
 
@@ -324,8 +743,10 @@ a file contains private data still require human review.
 
 ### Local checks
 
-Use Go 1.26+, Node.js 24 and Python 3.10+. Node, Playwright and Python are
-development tools; none is needed to run the downloaded app.
+Use Go 1.26+, Node.js 24 and Python 3.10+. Static binary reviews and single-file
+exports need no external runtime at runtime, whereas Node, Playwright and
+Python 3.10+ are development/test tools (and Python 3.10+ runs the optional
+FieldBoard full-stack example).
 
 ```sh
 go mod tidy -diff
@@ -436,8 +857,8 @@ From a clean source checkout, run the checks above, then build and verify
 an unused version. These commands write local artifacts only.
 
 ```sh
-python scripts/release.py v0.2.0
-python scripts/verify_release.py v0.2.0
+python scripts/release.py v0.4.0
+python scripts/verify_release.py v0.4.0
 ```
 
 | Output | Destination and contents |
@@ -464,14 +885,29 @@ repository, public URL or GitHub release.
 
 ## 7. Roadmap
 
-These are proposed changes, not controls in v0.2.0. Prioritize them by
-observing where a real author and reviewer lose time.
+The v0.3.0 implementation includes portable `.pocketreview` packets, route/category/steps context,
+before/after build comparison, opt-in diagnostics (sanitized failed local HTTP
+requests, preview iframe load timing, and DPR), JSON CLI + GitHub Action, and
+Track A offline single-file HTML export.
+
+The v0.4.0 developer preview adds multi-project workspaces (up to 12 projects), deterministic
+`pocketdeploy data merge`, Track B Scan & Run (`pocketdeploy-app/v1` manifest,
+approval gate, process supervisor, secret redaction, SQLite WAL migration ledger
+reference, single-origin `/api/*` proxy, FieldBoard example), Google profile
+validation (`manifest check --lan-ip`), the stdio MCP server (`pocketdeploy mcp`)
+with `skills/pocketdeploy/SKILL.md`, and docs (`docs/architecture.md`,
+`docs/full-stack-manifest.md`, `docs/google-profile.md`).
+
+Remaining work requires real hardware validation, external provider adapters, or
+platform toolchains:
 
 | Next question | First implementation to try | Acceptance check |
 | --- | --- | --- |
-| Can authors resume tomorrow? | Offer an explicit, versioned data-only review file with a preview before import. Keep live links and site code out of it. | Quit, restart, restore against the correct project, reject a mismatch and recover the same open notes. |
-| Can a reviewer describe a multi-page issue faster? | Try an optional page and steps field. Let the reviewer inspect exactly what will be sent. | The author reproduces the issue without receiving query strings or a screenshot by default. |
-| Does phone sharing work outside our development setup? | Run the same script with real iOS and Android browsers across home Wi-Fi and a hotspot. | Record join failures, time to first note, placement accuracy and whether people recheck a fix unaided. |
+| Does phone sharing work across real mobile browsers and networks? | Run Weekend vote and FieldBoard across physical iOS and Android browsers on home Wi-Fi and a hotspot. | Record join failures, time to first note, placement accuracy, live SQLite sync, and clean QR retirement. |
+| Should cloud deployments invoke provider CLIs directly? | Build opt-in provider adapters behind explicit confirmation flags for Firebase Hosting and Cloud Run. | Never runs without user approval, uses Secret Manager for keys, and reports only the real URL returned by the provider CLI. |
+| Should PocketDeploy support interactive secret prompts or OS keychains? | Add an optional runtime secret prompt / keychain backend for Track B `backend.envKeys` beyond environment variables. | Secrets never hit disk unencrypted, QR URLs, logs, or exported artifacts. |
+| When should native packaging targets start? | Explore wrapper templates only for verified Track A offline bundles with explicit platform signing. | Clean-machine installs, verified code signing, permissions review, and real device testing per target OS. |
+| How should public project naming collisions be avoided? | Check public GitHub/package registries and add clear ecosystem disambiguation before announcing a release. | Zero naming confusion with third-party `PocketDeploy` tools in README badges, GitHub topics, and docs. |
 
 Start with [CONTRIBUTING.md](CONTRIBUTING.md) for a change. Keep the sample
 self-contained, preserve the user's site bytes and add a regression test for

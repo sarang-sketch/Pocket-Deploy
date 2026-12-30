@@ -2,6 +2,9 @@ package web
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -9,28 +12,73 @@ import (
 	"unicode/utf8"
 
 	qrcode "github.com/skip2/go-qrcode"
+
+	"pocketdeploy/internal/bundle"
+	"pocketdeploy/internal/packet"
+	"pocketdeploy/internal/runtime"
+)
+
+const (
+	maxClientIDLen     = 64
+	maxVisitorReceipts = 32
 )
 
 // Coordinates are relative to the visible preview, in CSS pixels.
-type spot struct {
-	X int `json:"x"`
-	Y int `json:"y"`
-}
+type spot = packet.Spot
 
-type note struct {
-	ID       int       `json:"id"`
-	Build    int       `json:"build"`
-	Resolved bool      `json:"resolved"`
-	Message  string    `json:"message"`
-	Width    int       `json:"width"`
-	Height   int       `json:"height"`
-	Spot     *spot     `json:"spot,omitempty"`
-	Device   string    `json:"device"`
-	Created  time.Time `json:"created"`
-}
+type note = packet.Note
 
 type visitor struct {
 	seen, posted time.Time
+	failed       *requestTracker
+	receipts     map[string]string
+	receiptOrder []string
+}
+
+func (g *visitor) recordReceipt(clientID, digest string) {
+	if clientID == "" {
+		return
+	}
+	if g.receipts == nil {
+		g.receipts = make(map[string]string)
+	}
+	if _, exists := g.receipts[clientID]; exists {
+		return
+	}
+	g.receipts[clientID] = digest
+	if len(g.receiptOrder) >= maxVisitorReceipts {
+		evicted := g.receiptOrder[0]
+		delete(g.receipts, evicted)
+		copy(g.receiptOrder, g.receiptOrder[1:])
+		g.receiptOrder[len(g.receiptOrder)-1] = clientID
+		return
+	}
+	g.receiptOrder = append(g.receiptOrder, clientID)
+}
+
+func noteContentDigest(msg string, width, height int, pt *spot, route, category, steps string, includeDiag bool) string {
+	payload := struct {
+		Message            string `json:"m"`
+		Width              int    `json:"w"`
+		Height             int    `json:"h"`
+		Spot               *spot  `json:"s,omitempty"`
+		Route              string `json:"r,omitempty"`
+		Category           string `json:"c,omitempty"`
+		Steps              string `json:"t,omitempty"`
+		IncludeDiagnostics bool   `json:"d"`
+	}{
+		Message:            msg,
+		Width:              width,
+		Height:             height,
+		Spot:               pt,
+		Route:              route,
+		Category:           category,
+		Steps:              steps,
+		IncludeDiagnostics: includeDiag,
+	}
+	raw, _ := json.Marshal(payload)
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])
 }
 
 type review struct {
@@ -38,6 +86,7 @@ type review struct {
 	shell, site  *endpoint
 	link, cookie string
 	localOnly    bool
+	lanIP        string
 	png          []byte
 	// Protected by owner.mu, as are the project and feedback inbox.
 	guests map[string]*visitor
@@ -68,7 +117,7 @@ func (s *Server) start(lan *network) error {
 	join := "/join/" + rand.Text()
 	v := &review{
 		owner: s, shell: shell, site: site, link: shell.url + join, localOnly: lan == nil,
-		cookie: "pd_" + rand.Text(), guests: make(map[string]*visitor),
+		lanIP: ip, cookie: "pd_" + rand.Text(), guests: make(map[string]*visitor),
 	}
 	if !v.localOnly {
 		v.png, err = qrcode.Encode(v.link, qrcode.Medium, -10)
@@ -96,6 +145,7 @@ func (v *review) routes(join string) http.Handler {
 	mux.HandleFunc("GET "+join, v.join)
 	mux.Handle("GET /_pd/", v.authorize(http.StripPrefix("/_pd", http.FileServerFS(embedded("guest")))))
 	mux.HandleFunc("GET /_pd/state", v.state)
+	mux.HandleFunc("GET /_pd/diagnostics", v.diagnostics)
 	mux.HandleFunc("POST /_pd/notes", v.feedback)
 	return controls(v.shell.url, v.site.url, mux)
 }
@@ -119,7 +169,7 @@ func (v *review) join(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		id = rand.Text()
-		v.guests[id] = &visitor{seen: now}
+		v.guests[id] = &visitor{seen: now, failed: newRequestTracker(), receipts: make(map[string]string)}
 	}
 	s.mu.Unlock()
 	http.SetCookie(w, &http.Cookie{Name: v.cookie, Value: id, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode})
@@ -167,14 +217,40 @@ func (v *review) authorize(next http.Handler) http.Handler {
 
 func (v *review) project(w http.ResponseWriter, r *http.Request) {
 	v.owner.mu.Lock()
-	ok := v.guest(r) != nil
-	p := v.owner.project
+	g := v.guest(r)
+	cur := v.owner.current()
+	var (
+		p   *bundle.Project
+		sup *runtime.Supervisor
+	)
+	if cur != nil {
+		p = cur.project
+		sup = cur.runtimeSup
+	}
 	v.owner.mu.Unlock()
-	if !ok {
+	if g == nil {
 		expired(w)
 		return
 	}
-	serveProject(w, r, p, v.shell.url)
+	if p == nil {
+		http.NotFound(w, r)
+		return
+	}
+	serveProject(w, r, p, v.shell.url, g.failed, sup, v.site.url)
+}
+
+func (v *review) diagnostics(w http.ResponseWriter, r *http.Request) {
+	s := v.owner
+	s.mu.Lock()
+	g := v.guest(r)
+	s.mu.Unlock()
+	if g == nil {
+		expired(w)
+		return
+	}
+	jsonReply(w, http.StatusOK, map[string]any{
+		"failedRequests": g.failed.snapshot(),
+	})
 }
 
 func (v *review) state(w http.ResponseWriter, r *http.Request) {
@@ -187,9 +263,21 @@ func (v *review) state(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	g.seen = time.Now()
-	name := s.project.Name
+	cur := s.current()
+	name := ""
+	var sup *runtime.Supervisor
+	if cur != nil {
+		name = cur.project.Name
+		sup = cur.runtimeSup
+	}
 	s.mu.Unlock()
-	jsonReply(w, http.StatusOK, map[string]string{"name": name, "preview": v.site.url + "/"})
+
+	fullStack := sup != nil && sup.Status().State == runtime.StateHealthy
+	jsonReply(w, http.StatusOK, map[string]any{
+		"name":      name,
+		"preview":   v.site.url + "/",
+		"fullStack": fullStack,
+	})
 }
 
 func device(ua string) string {
@@ -201,20 +289,54 @@ func device(ua string) string {
 	return "Browser"
 }
 
+func validateClientID(raw string) error {
+	if raw == "" {
+		return nil
+	}
+	if len(raw) > maxClientIDLen {
+		return errors.New("clientId must be 64 characters or fewer")
+	}
+	hasNonSpace := false
+	for i := 0; i < len(raw); i++ {
+		b := raw[i]
+		if b < 0x20 || b > 0x7e {
+			return errors.New("clientId must contain printable ASCII characters only")
+		}
+		if b != ' ' {
+			hasNonSpace = true
+		}
+	}
+	if !hasNonSpace {
+		return errors.New("clientId must not be blank")
+	}
+	return nil
+}
+
 func (v *review) feedback(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		Message string `json:"message"`
-		Width   int    `json:"width"`
-		Height  int    `json:"height"`
-		Spot    *spot  `json:"spot"`
+		Message            string  `json:"message"`
+		Width              int     `json:"width"`
+		Height             int     `json:"height"`
+		Spot               *spot   `json:"spot"`
+		Route              string  `json:"route"`
+		Category           string  `json:"category"`
+		Steps              string  `json:"steps"`
+		IncludeDiagnostics bool    `json:"includeDiagnostics"`
+		LoadTimeMs         int     `json:"loadTimeMs"`
+		PixelRatio         float64 `json:"pixelRatio"`
+		ClientID           string  `json:"clientId"`
 	}
 	if err := readJSON(w, r, &input); err != nil {
 		problem(w, http.StatusBadRequest, "Check your note and try again.")
 		return
 	}
+	if err := validateClientID(input.ClientID); err != nil {
+		problem(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	input.Message = strings.TrimSpace(input.Message)
-	if input.Message == "" || utf8.RuneCountInString(input.Message) > 1000 ||
-		input.Width < 1 || input.Height < 1 || input.Width > 16384 || input.Height > 16384 {
+	if input.Message == "" || utf8.RuneCountInString(input.Message) > packet.MaxMessageRunes ||
+		input.Width < 1 || input.Height < 1 || input.Width > packet.MaxViewport || input.Height > packet.MaxViewport {
 		problem(w, http.StatusBadRequest, "Send a note of up to 1,000 characters with the preview open.")
 		return
 	}
@@ -222,32 +344,81 @@ func (v *review) feedback(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusBadRequest, "Mark a spot inside the preview and try again.")
 		return
 	}
+	route := packet.SanitizeRoute(input.Route)
+	category, err := packet.ValidateCategory(input.Category)
+	if err != nil {
+		problem(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	steps := strings.TrimSpace(input.Steps)
+	if utf8.RuneCountInString(steps) > packet.MaxStepsRunes {
+		problem(w, http.StatusBadRequest, "Keep reproduction steps under 500 characters.")
+		return
+	}
+	contentDigest := noteContentDigest(input.Message, input.Width, input.Height, input.Spot, route, category, steps, input.IncludeDiagnostics)
 	s := v.owner
 	s.mu.Lock()
 	g := v.guest(r)
+	cur := s.current()
 	now := time.Now().UTC()
+	var prevDigest string
+	var hasReceipt bool
+	if g != nil && input.ClientID != "" {
+		prevDigest, hasReceipt = g.receipts[input.ClientID]
+	}
 	switch {
 	case g == nil:
 		s.mu.Unlock()
 		expired(w)
 		return
+	case cur == nil:
+		s.mu.Unlock()
+		problem(w, http.StatusConflict, "The project is unavailable.")
+		return
+	case hasReceipt && prevDigest == contentDigest:
+		g.seen = now
+		s.mu.Unlock()
+		jsonReply(w, http.StatusOK, map[string]bool{"ok": true, "duplicate": true})
+		return
+	case hasReceipt && prevDigest != contentDigest:
+		g.seen = now
+		s.mu.Unlock()
+		problem(w, http.StatusConflict, "You edited this draft after an unconfirmed send. Send the edited version separately so your changes are preserved.")
+		return
 	case now.Sub(g.posted) < time.Second:
 		s.mu.Unlock()
 		problem(w, http.StatusTooManyRequests, "Wait a second before sending another note.")
 		return
-	case len(s.notes) >= 200:
+	case len(cur.notes) >= packet.MaxNotes:
 		s.mu.Unlock()
 		problem(w, http.StatusConflict, "The inbox is full. Ask the host to clear it.")
 		return
 	}
-	g.posted, g.seen = now, now
-	s.nextID++
-	n := note{
-		ID: s.nextID, Build: s.build, Message: input.Message, Device: device(r.UserAgent()), Created: now,
-		Width: input.Width, Height: input.Height, Spot: input.Spot,
+	var diag *packet.DiagnosticSummary
+	if input.IncludeDiagnostics {
+		diag, err = packet.SanitizeDiagnostics(&packet.DiagnosticSummary{
+			FailedRequests: g.failed.snapshot(),
+			LoadTimeMs:     input.LoadTimeMs,
+			PixelRatio:     input.PixelRatio,
+		})
+		if err != nil {
+			s.mu.Unlock()
+			problem(w, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
-	s.notes = append([]note{n}, s.notes...)
+	g.posted, g.seen = now, now
+	g.recordReceipt(input.ClientID, contentDigest)
+	cur.nextID++
+	n := note{
+		ID: cur.nextID, Build: cur.build, Message: input.Message, Device: device(r.UserAgent()), Created: now,
+		Width: input.Width, Height: input.Height, Spot: input.Spot,
+		Route: route, Category: category, Steps: steps, Diagnostics: diag,
+		OriginName: cur.project.Name, OriginFingerprint: cur.fingerprint, OriginBuild: cur.build,
+	}
+	cur.notes = append([]note{n}, cur.notes...)
 	s.revision++
+	s.syncMirrorLocked()
 	s.mu.Unlock()
 	jsonReply(w, http.StatusOK, map[string]bool{"ok": true})
 }

@@ -12,7 +12,7 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <svg id="icons" class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18.5h2"/></symbol>
     <symbol id="tablet" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M19 11v2"/></symbol>
     <symbol id="desktop" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
@@ -34,6 +34,14 @@
     <symbol id="yes" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></symbol>
     <symbol id="turn" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2" transform="rotate(-45 12 12)"/><path d="M2 8V3h5M2 3l3 3m17 10v5h-5m5 0-3-3"/></symbol>
+    <symbol id="compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M12 2.5v19"/></symbol>
+    <symbol id="packet" viewBox="0 0 24 24"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5M12 14v7"/></symbol>
+    <symbol id="html" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12"/></symbol>
+    <symbol id="check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.8-4.9"/></symbol>
+    <symbol id="file-diff" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 11v4m-2-2h4m-4 5h4"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16.5l9 5 9-5"/></symbol>
+    <symbol id="server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></symbol>
+    <symbol id="merge" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M6 8.5v7M8.5 6h3a4 4 0 0 1 4 4v5.5"/></symbol>
   </svg>
 
   <header>
@@ -41,12 +49,20 @@
     <button id="project" class="project" aria-haspopup="dialog" title="Project settings and download" disabled>
       <svg><use href="#folder"/></svg><span id="name">Loading…</span><span class="sample" id="sample" hidden>Sample</span><span class="sample" id="build" hidden></span><svg><use href="#down"/></svg>
     </button>
+    <button type="button" id="workspaceBtn" class="headerChip" aria-haspopup="dialog" aria-label="Switch workspace project" title="Switch open workspace projects" hidden>
+      <svg><use href="#layers"/></svg><span id="workspaceCount">1 / 1</span>
+    </button>
+    <button type="button" id="runtimeBtn" class="headerChip runtimeChip" data-state="stopped" aria-haspopup="dialog" aria-label="Backend: Stopped" title="Manage full-stack backend runtime" hidden>
+      <span class="runtimeDot" aria-hidden="true"></span><span class="runtimePrefix">Backend: </span><span id="runtimeStateLabel">Stopped</span>
+    </button>
     <div class="actions">
       <button class="plain" id="helpButton" aria-label="Quick guide" aria-haspopup="dialog"><svg><use href="#help"/></svg><span>Quick guide</span></button>
       <button id="openFile" class="outline" aria-label="Open project" aria-haspopup="dialog" disabled><svg><use href="#upload"/></svg><span>Open<span class="wide"> project</span></span></button>
       <button id="openExport" class="outline" aria-label="Export site" title="Export site" aria-haspopup="dialog" disabled><svg><use href="#download"/></svg><span>Export site</span></button>
       <input hidden id="file" type="file" accept=".html,.htm,.zip">
       <input hidden id="directory" type="file" webkitdirectory multiple>
+      <input hidden id="workspaceFile" type="file" accept=".html,.htm,.zip">
+      <input hidden id="workspaceDirectory" type="file" webkitdirectory multiple>
     </div>
   </header>
   <noscript>Enable JavaScript to open the local project preview.</noscript>
@@ -60,14 +76,42 @@
         <span id="dimensions" aria-live="polite"></span>
         <button class="icon" id="rotate" aria-label="Rotate preview" title="Rotate preview"><svg><use href="#turn"/></svg></button>
         <button class="icon" id="refresh" aria-label="Reload preview" title="Reload preview" disabled><svg><use href="#repeat"/></svg></button>
+        <button class="icon compareBtn" id="compareToggle" aria-label="Compare" title="Compare with previous build" aria-pressed="false" hidden><svg><use href="#compare"/></svg><span>Compare</span></button>
         <a id="external" class="icon" aria-label="Open preview in a new tab" title="Open preview in a new tab" target="_blank" rel="noopener noreferrer"><svg><use href="#outside"/></svg></a>
       </div>
-      <div class="space" id="space">
-        <div class="device" id="device" data-type="phone">
-          <iframe id="preview" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" title="Interactive project preview" referrerpolicy="no-referrer"></iframe>
+      <div class="space" id="space" data-pane="after">
+        <div class="compareBar" id="compareBar" hidden>
+          <div class="compareTabs" role="tablist" aria-label="Choose build to inspect">
+            <button type="button" role="tab" id="tabBefore" aria-selected="false" aria-controls="prevSlot">Before</button>
+            <button type="button" role="tab" id="tabAfter" aria-selected="true" aria-controls="currSlot">After</button>
+          </div>
+          <button type="button" class="diffChip" id="diffSummary" aria-haspopup="dialog" title="View changed files"><svg><use href="#file-diff"/></svg><span></span></button>
         </div>
-        <span id="pin" hidden></span>
+        <div class="frames" id="frames">
+          <div class="frameSlot" id="prevSlot" hidden>
+            <span class="frameLabel" id="prevLabel">Before</span>
+            <div class="frameStage" id="prevStage">
+              <div class="device" id="prevDevice" data-type="phone">
+                <iframe id="prevPreview" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" title="Previous build preview" referrerpolicy="no-referrer"></iframe>
+              </div>
+              <span id="prevPin" class="pinRing" hidden></span>
+            </div>
+          </div>
+          <div class="frameSlot" id="currSlot">
+            <span class="frameLabel" id="currLabel" hidden>After</span>
+            <div class="frameStage" id="currStage">
+              <div class="device" id="device" data-type="phone">
+                <iframe id="preview" sandbox="allow-scripts allow-forms allow-same-origin allow-downloads" title="Interactive project preview" referrerpolicy="no-referrer"></iframe>
+              </div>
+              <span id="pin" class="pinRing" hidden></span>
+            </div>
+          </div>
+        </div>
         <div id="loading" role="status"><span class="spinner"></span> Opening preview…</div>
+      </div>
+      <div id="recheckBanner" class="recheckBanner" role="status" hidden>
+        <span id="recheckText"></span>
+        <button type="button" class="icon miniIcon" id="recheckDismiss" aria-label="Dismiss recheck notice"><svg><use href="#close"/></svg></button>
       </div>
       <button id="dropHint" disabled><svg><use href="#upload"/></svg><span>Drop a folder, HTML or ZIP here, or <u>browse</u></span></button>
       <button id="unpin" hidden><svg><use href="#target"/></svg><span></span><svg><use href="#close"/></svg></button>
@@ -108,16 +152,23 @@
         </div>
         <button class="outline" id="end" hidden><svg><use href="#stop"/></svg><span>Stop sharing</span></button>
         <p class="caption" id="keepOpen" hidden>Keep PocketDeploy running while people join.</p>
+        <p class="caption runtimeShareNote" id="runtimeShareNote" hidden><svg><use href="#server"/></svg>Full-stack Scan &amp; Run: QR link serves frontend + backend through one origin when running.</p>
         <button class="warning" id="review" aria-haspopup="dialog" hidden><svg><use href="#alert"/></svg><span>Review project warnings</span></button>
       </section>
       <section class="inbox" aria-labelledby="inboxTitle">
-        <div class="line">
+        <div class="line inboxHead">
           <h2 id="inboxTitle"><svg><use href="#chat"/></svg>Feedback <span id="count">0</span></h2>
-          <div class="noteActions" hidden>
-            <button class="textButton" id="saveNotes" title="Download feedback as Markdown" aria-label="Download feedback as Markdown"><svg><use href="#download"/></svg>Save</button>
-            <button class="textButton" id="clear">Clear all</button>
+          <div class="inboxControls">
+            <button class="textButton" id="openPacket" title="Open a saved .pocketreview packet" aria-label="Open review packet" disabled><svg><use href="#packet"/></svg>Open</button>
+            <div class="noteActions" hidden>
+              <button class="textButton" id="savePacket" title="Save reopenable .pocketreview packet" aria-label="Save .pocketreview packet"><svg><use href="#packet"/></svg>Packet</button>
+              <button class="textButton" id="saveNotes" title="Download feedback as Markdown" aria-label="Download feedback as Markdown"><svg><use href="#download"/></svg>Save</button>
+              <button class="textButton" id="clear">Clear all</button>
+            </div>
+            <input hidden id="packetFile" type="file" accept=".pocketreview,.json">
           </div>
         </div>
+        <div id="packetBanner" class="packetBanner" role="status" hidden><svg><use href="#check-circle"/></svg><span></span></div>
         <p id="noNotes">Notes from reviewers will appear here with their screen size and any spots they mark.</p>
         <div class="reviewProgress" id="progress" hidden>
           <div class="line"><span id="summary" role="status"></span><button id="filterNotes" class="textButton" hidden>Hide resolved</button></div>
@@ -133,23 +184,72 @@
     <p>Choose a built site you trust. It opens privately on this computer.</p>
     <button id="chooseFolder" class="outline"><svg><use href="#folder"/></svg><span>Website folder<small>index.html and its files, like a dist folder</small></span></button>
     <button id="chooseFile" class="outline"><svg><use href="#upload"/></svg><span>HTML or ZIP file<small>A standalone page or a zipped website</small></span></button>
+    <label class="toggle compactToggle importModeToggle"><input type="checkbox" id="addToWorkspace"><span>Add to workspace instead of replacing</span></label>
     <p class="caption">Up to 2,000 files and 64 MiB. For apps with a build step, choose the output folder.</p>
   </dialog>
   <dialog id="settings" aria-labelledby="settingsTitle">
     <div class="line"><h2 id="settingsTitle">Project &amp; export</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
     <h3 id="projectName"></h3>
+    <div class="metaRow" id="fingerprintRow" hidden>
+      <span class="metaLabel">Fingerprint</span>
+      <code id="fingerprint" class="hashCode"></code>
+      <button type="button" class="icon miniIcon" id="copyFingerprint" title="Copy full fingerprint" aria-label="Copy fingerprint"><svg><use href="#copy"/></svg></button>
+    </div>
     <details id="manifest">
       <summary><span id="metadata"></span> · View files</summary>
       <ul id="files" tabindex="0" aria-label="Files in the site ZIP"></ul>
     </details>
+    <details id="diffDetails" hidden>
+      <summary id="diffDetailsSummary"></summary>
+      <div id="diffContent" class="detailPanel"></div>
+    </details>
+    <section class="compatSection" id="compatSection" aria-label="Offline compatibility" hidden>
+      <div class="line compatHead">
+        <span class="compatTitle">Offline compatibility</span>
+        <span id="compatBadge" class="badge"></span>
+      </div>
+      <p id="compatSummaryLine" class="compatSub" hidden></p>
+      <details id="compatDetails">
+        <summary>Inspect compatibility &amp; diagnostics</summary>
+        <div id="compatBody" class="detailPanel"></div>
+      </details>
+    </section>
     <ul id="warnings" class="warning" hidden></ul>
     <p id="exportReview" hidden></p>
     <label class="toggle"><input type="checkbox" id="spa"><span>Single-page app routing</span></label>
     <p id="routingHint">Use this for apps with routes like <code>/about</code> that all open the same index.html.</p>
     <a class="primary" id="export" href="/api/export" download><svg><use href="#download"/></svg>Download site ZIP</a>
     <p class="exportHint">Extract the ZIP and upload the folder containing <code>index.html</code> to your static host. Feedback and review links stay here.</p>
+    <section class="htmlExportSection" aria-labelledby="htmlExportTitle">
+      <h4 id="htmlExportTitle"><svg><use href="#html"/></svg>Offline single-file HTML</h4>
+      <p class="sectionHint">Bundle this static site into one self-contained .html file for offline sharing.</p>
+      <label class="toggle compactToggle"><input type="checkbox" id="portableData"><span>Include portable data backup helper (conflict-aware local JSON backup)</span></label>
+      <div class="htmlActions">
+        <button type="button" class="outline" id="previewHtmlReport">Check offline export</button>
+        <button type="button" class="outline" id="testOfflineBtn">Test offline in sandbox</button>
+        <a class="outline" id="exportHtml" href="/api/export-html" download><svg><use href="#download"/></svg>Download offline HTML</a>
+      </div>
+      <div id="htmlReportBox" class="reportBox" role="status" hidden></div>
+      <div class="mergeEntryRow">
+        <button type="button" class="textButton" id="openMergeDialog"><svg><use href="#merge"/></svg>Merge two data backups</button>
+      </div>
+    </section>
     <button class="outline" id="useSample">Switch to Weekend vote</button>
     <p id="settingsError" class="warning" role="alert" hidden></p>
+  </dialog>
+  <dialog id="packetDialog" aria-labelledby="packetDialogTitle">
+    <div class="line"><h2 id="packetDialogTitle"><svg><use href="#packet"/></svg>Review packet</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div id="packetVerifyStatus" class="verifyNotice" role="status"></div>
+    <dl id="packetMeta" class="packetMeta"></dl>
+    <p id="packetError" class="warning errorTone" role="alert" hidden></p>
+    <div class="dialogActions">
+      <button type="button" class="outline" data-dismiss>Cancel</button>
+      <button type="button" class="outline" id="packetSaveCurrent" hidden>Save current review</button>
+      <button type="button" class="outline" id="packetMerge" hidden>Merge with current</button>
+      <button type="button" class="primary" id="packetRestore" hidden>Restore review</button>
+      <button type="button" class="outline warnAction" id="packetAttachMerge" hidden>Merge anyway</button>
+      <button type="button" class="outline warnAction" id="packetAttach" hidden>Attach to this build anyway</button>
+    </div>
   </dialog>
   <dialog id="guide" aria-labelledby="guideTitle">
     <div class="line"><h2 id="guideTitle">Quick guide</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
@@ -160,9 +260,13 @@
     <h3>Review on one computer</h3>
     <p>Choose <strong>Try a review on this computer</strong>, then <strong>Open reviewer tab</strong>. Send feedback there and return to this tab to see it. End the local review before sharing on Wi-Fi.</p>
     <h3>Collect feedback</h3>
-    <p>Guests can mark a spot when they send a note. Select the dimensions under a note to see that size and position. The page and scroll position may differ. Save feedback as Markdown before changing projects or quitting.</p>
-    <h3>Check a fix</h3>
-    <p>Choose <strong>Open project</strong>, select your rebuilt site and choose <strong>Update build</strong> to keep the notes. Check the marked spot again, then choose <strong>Resolve</strong>. You can reopen any note.</p>
+    <p>Guests can mark a spot when they send a note, and may include the route, a category (Visual, Interaction, Content, Performance), reproduction steps, and optional diagnostics such as load timing or failed requests. Select the dimensions under a note to see that size and position.</p>
+    <h3>Compare builds</h3>
+    <p>After choosing <strong>Open project</strong> and picking <strong>Update build</strong>, select <strong>Compare</strong> in the preview toolbar to inspect the previous and current builds side by side—or flip between Before and After tabs on narrow screens.</p>
+    <h3>Save &amp; reopen review packets</h3>
+    <p>Choose <strong>Packet</strong> in Feedback to save a reopenable <code>.pocketreview</code> file containing your notes and site fingerprint. Choose <strong>Open</strong> anytime to restore it; if the current site differs, PocketDeploy asks before attaching the notes.</p>
+    <h3>Offline single-file HTML</h3>
+    <p>Open <strong>Export site</strong> to inspect offline compatibility and optionally download a self-contained <code>.html</code> file. Turn on the portable data backup helper only if you want a conflict-aware local JSON backup bundled in.</p>
     <h3>Can’t connect?</h3>
     <p>Stay on the same network and keep this computer awake. Guest Wi-Fi can block connections between devices. Try a personal hotspot instead.</p>
     <p class="about"><span id="version"></span> <a href="/DM-Sans-OFL.txt" target="_blank" rel="noopener">Font license</a></p>
@@ -171,6 +275,109 @@
     <div class="line"><h2>Scan to open</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
     <img id="largeQr" alt="Large QR code for the shared project">
     <p id="largeUrl"></p>
+  </dialog>
+  <dialog id="workspaceDialog" aria-labelledby="workspaceTitle">
+    <div class="line"><h2 id="workspaceTitle"><svg><use href="#layers"/></svg>Workspace</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p class="dialogLead">Switch between open projects without losing each project’s feedback or build history.</p>
+    <ul id="workspaceList" class="workspaceList"></ul>
+    <p id="workspaceError" class="warning errorTone" role="alert" hidden></p>
+    <div class="workspaceActions">
+      <button type="button" class="outline" id="workspaceAddFolder"><svg><use href="#folder"/></svg>Add folder</button>
+      <button type="button" class="outline" id="workspaceAddFile"><svg><use href="#upload"/></svg>Add HTML/ZIP</button>
+    </div>
+  </dialog>
+  <dialog id="runtimeDialog" aria-labelledby="runtimeTitle">
+    <div class="line runtimeDialogHead">
+      <h2 id="runtimeTitle"><svg><use href="#server"/></svg>Backend runtime</h2>
+      <div class="runtimeHeadRight">
+        <span id="runtimeDialogBadge" class="badge">Stopped</span>
+        <button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button>
+      </div>
+    </div>
+    <p id="runtimeError" class="warning errorTone" role="alert" hidden></p>
+    <div id="runtimeManifestBar" class="runtimeManifestBar" hidden></div>
+    <section id="runtimeApproval" class="runtimeSection" hidden>
+      <h3 id="runtimeApprovalHeading">Review before starting</h3>
+      <p id="runtimeCrashBox" class="warning errorTone" role="alert" hidden></p>
+      <dl id="runtimeApprovalMeta" class="packetMeta runtimeMeta"></dl>
+      <div id="runtimeMigrationsBlock" class="runtimeBlock" hidden>
+        <div class="detailSubhead">SQL migrations</div>
+        <ul id="runtimeMigrationsList" class="detailList runtimeMigrationsList"></ul>
+      </div>
+      <div id="runtimeGoogleBlock" class="runtimeBlock googleNotice" hidden></div>
+      <div id="runtimeIssuesBlock" class="runtimeBlock warning errorTone" hidden></div>
+      <div id="runtimeFallbackBlock" class="runtimeBlock fallbackNotice" hidden></div>
+      <div id="runtimeEnvBlock" class="runtimeBlock" hidden>
+        <div class="detailSubhead">Environment variables</div>
+        <p class="sectionHint">Entered values are sent only for this start request and are never saved in the browser or URL.</p>
+        <div id="runtimeEnvInputs" class="envInputs"></div>
+      </div>
+      <div id="runtimeHostEnvBlock" class="runtimeBlock" hidden>
+        <div class="detailSubhead">Deploy target / host variables</div>
+        <p class="sectionHint">Read from your host environment or deploy provider. Not prompted unless declared under backend envKeys.</p>
+        <ul id="runtimeHostEnvList" class="detailList hostEnvList"></ul>
+      </div>
+      <div id="runtimeAuthGateBlock" class="runtimeBlock authGateBlock" hidden>
+        <label class="toggle compactToggle"><input type="checkbox" id="runtimeAllowAuthCheckbox"><span>Start locally without Google sign-in configured (local dev fallback)</span></label>
+      </div>
+      <button type="button" class="primary" id="runtimeStartBtn">Approve &amp; start backend</button>
+    </section>
+    <section id="runtimeLive" class="runtimeSection" hidden>
+      <dl id="runtimeLiveMeta" class="packetMeta runtimeMeta"></dl>
+      <div id="runtimeLiveMigrationsBlock" class="runtimeBlock" hidden>
+        <div class="detailSubhead">SQL migrations</div>
+        <ul id="runtimeLiveMigrationsList" class="detailList runtimeMigrationsList"></ul>
+      </div>
+      <div class="runtimeControls">
+        <button type="button" class="outline" id="runtimeRestartBtn"><svg><use href="#repeat"/></svg>Restart backend</button>
+        <button type="button" class="outline warnStop" id="runtimeStopBtn"><svg><use href="#stop"/></svg>Stop backend</button>
+      </div>
+      <p class="caption runtimePersistNote">The database file is preserved when restarting or stopping the backend.</p>
+    </section>
+    <section id="runtimeLogsSection" class="runtimeSection runtimeLogsSection" hidden>
+      <div class="line">
+        <h4>Backend logs</h4>
+        <button type="button" class="textButton" id="runtimeClearLogs">Clear logs</button>
+      </div>
+      <pre id="runtimeLogs" class="runtimeLogs" tabindex="0" aria-label="Backend logs"></pre>
+    </section>
+  </dialog>
+  <dialog id="mergeDialog" aria-labelledby="mergeTitle">
+    <div class="line"><h2 id="mergeTitle"><svg><use href="#merge"/></svg>Merge data backups</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p class="dialogLead">Pick two portable <code>.json</code> backups to merge records and review any conflicts side by side.</p>
+    <div class="mergePickers">
+      <div class="mergePickerCard">
+        <label class="mergePickerLabel" for="mergeLocalFile">Local backup (.json)</label>
+        <input id="mergeLocalFile" type="file" accept=".json,application/json">
+        <span id="mergeLocalMeta" class="mergeFileMeta">No file chosen</span>
+      </div>
+      <div class="mergePickerCard">
+        <label class="mergePickerLabel" for="mergeIncomingFile">Incoming backup (.json)</label>
+        <input id="mergeIncomingFile" type="file" accept=".json,application/json">
+        <span id="mergeIncomingMeta" class="mergeFileMeta">No file chosen</span>
+      </div>
+    </div>
+    <p id="mergeError" class="warning errorTone" role="alert" hidden></p>
+    <button type="button" class="outline mergeRunBtn" id="runMergeBtn" disabled>Compare &amp; merge</button>
+    <section id="mergeResult" class="mergeResult" hidden>
+      <div id="mergeSummary" class="mergeSummary" role="status"></div>
+      <div id="mergeConflicts" class="mergeConflicts"></div>
+      <div class="dialogActions">
+        <button type="button" class="outline" data-dismiss>Close</button>
+        <button type="button" class="primary" id="downloadMergedBtn" disabled><svg><use href="#download"/></svg>Download merged backup (.json)</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="offlineSandboxDialog" aria-labelledby="offlineSandboxTitle">
+    <div class="line"><h2 id="offlineSandboxTitle"><svg><use href="#html"/></svg>Offline export sandbox</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <p class="dialogLead" id="offlineSandboxLead">Previewed on an isolated loopback origin with external network blocked (<code>connect-src 'none'</code>). Open the downloaded HTML file via <code>file://</code> for a final offline check.</p>
+    <div class="sandboxFrameWrap">
+      <iframe id="offlineSandboxFrame" sandbox="allow-scripts allow-forms allow-same-origin allow-modals" title="Isolated offline HTML export preview" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="dialogActions">
+      <button type="button" class="outline" data-dismiss>Close</button>
+      <a class="primary sandboxOpenLink" id="offlineSandboxLink" href="#" target="_blank" rel="noopener noreferrer"><svg><use href="#outside"/></svg><span>Open sandbox in tab</span></a>
+    </div>
   </dialog>
   <dialog id="confirm" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle"></h2>

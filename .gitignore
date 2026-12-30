@@ -1,6 +1,7 @@
 # Local builds and test output
 /pocketdeploy
 /pocketdeploy.exe
+/pocketdeploy.exe~
 /bin/
 /dist/
 /tests/browser/node_modules/
@@ -12,6 +13,7 @@
 /coverage.html
 __pycache__/
 .venv/
+.pocketdeploy-data/
 
 # Editor files and local settings
 .idea/

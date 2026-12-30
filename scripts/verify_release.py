@@ -1,6 +1,8 @@
-"""Check all release downloads and run the native build from its archive."""
+"""Check all release downloads and run the native build from its extracted archive."""
 
 import hashlib
+import json
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -9,7 +11,7 @@ import tarfile
 import tempfile
 import zipfile
 
-from release import NOTICES, OUT, ROOT
+from release import NOTICES, OUT, ROOT, example_files
 
 
 def require(condition, message):
@@ -17,8 +19,15 @@ def require(condition, message):
         raise SystemExit(message)
 
 
+def expected_map(binary):
+    ex = {arcname: src.read_bytes() for src, arcname in example_files()}
+    top = {binary, "START-HERE.txt", *(p.name for p in NOTICES)}
+    return top, ex
+
+
 def contents(path, binary):
-    expected = {binary, "START-HERE.txt", *(p.name for p in NOTICES)}
+    top, ex = expected_map(binary)
+    expected = top | set(ex.keys())
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as archive:
             require(sorted(archive.namelist()) == sorted(expected), f"Unexpected files: {path}")
@@ -27,6 +36,8 @@ def contents(path, binary):
         require(sorted(archive.getnames()) == sorted(expected), f"Unexpected files: {path}")
         require(all(item.isfile() for item in archive), f"Non-file entry: {path}")
         require(archive.getmember(binary).mode == 0o755, f"Not executable: {path}")
+        for arcname in ex:
+            require(archive.getmember(arcname).mode == 0o644, f"Bad example permissions: {arcname} in {path}")
         return {name: archive.extractfile(name).read() for name in expected}
 
 
@@ -43,20 +54,48 @@ def check_platform(data, system, arch):
             and int.from_bytes(data[4:8], "little") == (0x100000c if arm else 0x1000007))
 
 
-def smoke_test(binary, data, version):
+def smoke_test(archive_path, binary, version):
     with tempfile.TemporaryDirectory() as work:
-        exe = Path(work) / binary
-        exe.write_bytes(data)
+        work_path = Path(work)
+        if archive_path.suffix == ".zip":
+            with zipfile.ZipFile(archive_path) as archive:
+                archive.extractall(work_path)
+        else:
+            with tarfile.open(archive_path, "r:gz") as archive:
+                archive.extractall(work_path)
+        exe = work_path / binary
         exe.chmod(0o755)
 
-        def run(*args):
-            return subprocess.check_output([str(exe), *args], cwd=work, text=True, timeout=30)
+        def run(*args, env=None):
+            return subprocess.check_output([str(exe), *args], cwd=work_path, text=True, timeout=30, env=env)
 
         require(run("--version").strip() == f"PocketDeploy {version}", "Wrong executable version")
+
+        # Exercise the extracted examples purely from work_path (no repo checkout involved).
+        man_out = run("manifest", "check", "--json", "examples/fullstack-board")
+        man_json = json.loads(man_out)
+        require(man_json.get("valid") is True, f"Bundled FieldBoard manifest invalid: {man_out}")
+
+        # Simulate missing Python interpreter on PATH to verify clear recovery reporting.
+        clean_env = {k: v for k, v in os.environ.items() if k.upper() != "PATH"}
+        clean_env["PATH"] = str(work_path)
+        no_py_out = run("manifest", "check", "--json", "examples/fullstack-board", env=clean_env)
+        no_py_json = json.loads(no_py_out)
+        require(no_py_json.get("runtime", {}).get("available") is False,
+                f"Expected runtime.available=false without Python on PATH: {no_py_out}")
+        require(any("python" in str(i.get("field", "")).lower() or "runtime" in str(i.get("field", "")).lower()
+                    for i in no_py_json.get("issues", [])),
+                f"Expected runtime remediation issue without Python: {no_py_out}")
+
+        # Exercise bundled offline checklist example from extracted directory.
+        run("bundle-html", "--strict", "--portable-data", "-o", "checklist.html", "examples/offline-checklist")
+        require((work_path / "checklist.html").stat().st_size > 0, "Bundled offline-checklist export empty")
+
+        # Verify sample ZIP packaging matches repository sample byte-for-byte.
         site = ROOT / "internal" / "web" / "sample"
         run("pack", "--strict", "-o", "site.zip", str(site))
         run("check", "--strict", "site.zip")
-        with zipfile.ZipFile(Path(work) / "site.zip") as archive:
+        with zipfile.ZipFile(work_path / "site.zip") as archive:
             expected = {p.relative_to(site).as_posix(): p.read_bytes()
                         for p in site.rglob("*") if p.is_file()}
             require({n: archive.read(n) for n in archive.namelist()} == expected,
@@ -80,12 +119,17 @@ def main(version):
             files = contents(path, binary)
             for notice in NOTICES:
                 require(files[notice.name] == notice.read_bytes(), f"Incorrect {notice.name}: {path}")
+            _, ex = expected_map(binary)
+            for arcname, raw in ex.items():
+                require(files[arcname] == raw, f"Incorrect {arcname}: {path}")
             guide = files["START-HERE.txt"].decode("utf-8")
             require(guide.splitlines()[0] == f"PocketDeploy {version}", f"Wrong guide: {path}")
+            require("Python 3.10+" in guide and "examples/fullstack-board" in guide and "examples/offline-checklist" in guide,
+                    f"Guide missing prerequisite or bundled examples: {path}")
             require(check_platform(files[binary], target, cpu), f"Wrong platform: {path}")
             if (target, cpu) == (system, arch):
-                smoke_test(binary, files[binary], version)
-                print(f"Native version, pack, check and site contents passed: {target}-{cpu}")
+                smoke_test(path, binary, version)
+                print(f"Native version, examples, pack, check, bundle-html and site contents passed: {target}-{cpu}")
             print(f"Verified {path.name}")
 
 

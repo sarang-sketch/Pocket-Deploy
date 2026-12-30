@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'idea',
+  author TEXT NOT NULL DEFAULT 'Guest',
+  votes INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_items_votes_id ON items (votes DESC, id DESC);

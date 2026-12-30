@@ -54,6 +54,8 @@ func (p *Project) checkFile(name string) error {
 	}
 	base := strings.ToLower(path.Base(name))
 	switch base {
+	case "pocketdeploy.json":
+		return fmt.Errorf("found %q; use `pocketdeploy run` from the CLI to launch manifest-backed projects, or open only the built frontend folder", name)
 	case "package.json", "package-lock.json", "composer.json", "tsconfig.json", "server.js",
 		"server.mjs", "server.cjs", "deno.json", "vercel.json", "firebase.json":
 		return fmt.Errorf("found %q; build your site first, then share the output folder", name)

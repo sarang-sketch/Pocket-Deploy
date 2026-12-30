@@ -89,7 +89,7 @@ func TestRetestBuild(t *testing.T) {
 	update.Header.Set("X-PocketDeploy-Revision", strconv.Itoa(state.Revision))
 	exchange(t, desktop, update, 200, &state)
 	if state.Preview == first || state.Sharing != nil || state.Project.Build != 2 || !state.Project.SPA ||
-		len(state.Notes) != 1 || state.Notes[0].Build != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{42, 99}) {
+		len(state.Notes) != 1 || state.Notes[0].Build != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{X: 42, Y: 99}) {
 		t.Fatalf("unexpected updated review: %+v", state)
 	}
 	if got := string(get(t, desktop, state.Preview, 200, nil)); got != "<p>Price: $12</p>" {
@@ -249,7 +249,7 @@ func TestLocalReviewWithoutNetwork(t *testing.T) {
 	payload := `{"message":"Add trail distance","width":390,"height":785,"spot":{"x":25,"y":320}}`
 	exchange(t, reviewer, post(base+"/_pd/notes", payload), 200, nil)
 	exchange(t, desktop, post(host+"/api/stop", "{}"), 200, &state)
-	if state.Sharing != nil || len(state.Notes) != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{25, 320}) {
+	if state.Sharing != nil || len(state.Notes) != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{X: 25, Y: 320}) {
 		t.Fatal("ending the local review should preserve the marked note")
 	}
 	if resp, err := reviewer.Get(link); err == nil {
@@ -331,7 +331,7 @@ func TestFeedbackSpot(t *testing.T) {
 	send(`{"x":34,"y":720}`, 400)
 	send(`{"x":0,"y":719}`, 200)
 	get(t, desktop, host+"/api/state", 200, &state)
-	if len(state.Notes) != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{0, 719}) {
+	if len(state.Notes) != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{X: 0, Y: 719}) {
 		t.Fatalf("expected a single mark at the lower left edge, got %+v", state.Notes)
 	}
 }

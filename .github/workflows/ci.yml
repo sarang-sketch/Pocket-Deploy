@@ -29,12 +29,20 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
-      - name: Check module files
+      - name: Check formatting and module files
         if: runner.os == 'Linux'
-        run: go mod tidy -diff
+        run: |
+          test -z "$(gofmt -l .)"
+          go mod tidy -diff
       - run: go mod verify
       - run: go vet ./...
       - run: go test ./...
+      - name: Test FieldBoard sample server (Unix)
+        if: runner.os != 'Windows'
+        run: python3 examples/fullstack-board/test_server.py
+      - name: Test FieldBoard sample server (Windows)
+        if: runner.os == 'Windows'
+        run: python examples/fullstack-board/test_server.py
       - name: Detect data races
         if: runner.os == 'Linux'
         run: go test -race ./...
