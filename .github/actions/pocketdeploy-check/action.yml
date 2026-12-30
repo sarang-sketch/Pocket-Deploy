@@ -106,13 +106,21 @@ runs:
           failed=1
         fi
 
-        if command -v python3 >/dev/null 2>&1; then
-          py=python3
-        else
-          py=python
-        fi
-
         if [[ -s "$check_json" ]]; then
+          # On Windows, python3 can be a Store shortcut instead of an interpreter.
+          candidates=(python3 python)
+          if [[ "${RUNNER_OS:-}" == Windows ]]; then candidates=(python python3); fi
+          py=""
+          for candidate in "${candidates[@]}"; do
+            if "$candidate" -c 'import sys; sys.exit(sys.version_info.major != 3)' >/dev/null 2>&1; then
+              py="$candidate"
+              break
+            fi
+          done
+          if [[ -z "$py" ]]; then
+            echo "::error::Install Python 3 on the runner to read PocketDeploy reports."
+            exit 1
+          fi
           "$py" - "$check_json" "$GITHUB_OUTPUT" <<'PY'
         import json, sys
         with open(sys.argv[1], "r", encoding="utf-8") as fh:

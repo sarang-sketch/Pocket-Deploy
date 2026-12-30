@@ -1,0 +1,35 @@
+{
+  "schema": "pocketreview/v1",
+  "version": 1,
+  "appVersion": "v0.4.0",
+  "project": {
+    "name": "Weekend vote",
+    "fingerprint": "sha256:65dd73dbc355d655df1aeb0c56c918f3bd448363085c7f043519637f63c90566",
+    "build": 1,
+    "files": 7,
+    "bytes": 17670,
+    "spa": false,
+    "savedAt": "2026-12-30T18:43:41.1785225Z"
+  },
+  "notes": [
+    {
+      "id": 1,
+      "build": 1,
+      "resolved": false,
+      "message": "How long is the Forest hike? Please add the distance.",
+      "width": 390,
+      "height": 729,
+      "spot": {
+        "x": 271,
+        "y": 481
+      },
+      "device": "Windows",
+      "created": "2026-12-30T18:43:39.4944007Z",
+      "route": "/",
+      "category": "content",
+      "originName": "Weekend vote",
+      "originFingerprint": "sha256:65dd73dbc355d655df1aeb0c56c918f3bd448363085c7f043519637f63c90566",
+      "originBuild": 1
+    }
+  ]
+}

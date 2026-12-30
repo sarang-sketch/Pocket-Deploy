@@ -1,13 +1,11 @@
-# PocketDeploy
+# PocketDeploy — local website review
 
 **Scan a QR code, mark a problem on your phone, and check the fix side by side.**
 
 When someone says “the checkout button is cut off on my phone,” PocketDeploy
-shows you where they tapped. Click the dimensions under their note to resize
-your preview to match and see the marked spot — then save a portable
-`.pocketreview` packet, export a self-contained offline HTML app with
-conflict-aware data merging, or launch a manifest-driven full-stack app over
-your local Wi-Fi.
+shows you where they tapped. Click the dimensions under their note to see the
+mark at the same screen size. Open the next build to compare the change, or
+save a `.pocketreview` file to pick up later.
 
 No account, public URL, or phone app required for local workflows.
 
@@ -19,7 +17,15 @@ of every platform are still in progress.
 
 [Get started](#get-pocketdeploy) · [Architecture](docs/architecture.md) · [Full-stack manifest](docs/full-stack-manifest.md) · [Google profile](docs/google-profile.md) · [CI & GitHub Action](docs/ci-integration.md) · [Agent skill](skills/pocketdeploy/SKILL.md)
 
-![PocketDeploy dashboard with the Weekend vote preview, phone sharing controls and feedback inbox](docs/dashboard.png)
+![30-second local demo: mark the Forest hike row, update the site, compare the new distance and resolve the note](docs/weekend-review.gif)
+
+**Replay the demo.** Start with a fresh **Weekend vote** session. Under
+**Feedback → Open**, choose [the sample review](examples/review/weekend-vote.pocketreview)
+and **Restore review**. Click the dimensions under the note to see its mark.
+Use **Open project → HTML or ZIP file** to open [the revised ZIP](examples/review/weekend-vote-v2.zip),
+then choose **Update build → Recheck this page → Compare**. Only Build 2 should
+say “4 km waterfall trail”. Both files are in `examples/review` in the extracted
+app. [Static dashboard screenshot](docs/dashboard.png)
 
 | Before / After build comparison | Track B Full-Stack Scan & Run (FieldBoard) |
 | --- | --- |

@@ -88,14 +88,14 @@ been checked.
 **User.** A developer reviewing a built website with another person on a real
 phone.
 
-**Local evidence.** The repository's browser flow verifies QR/local review,
-marked feedback, build updates, resolve/reopen, Markdown export, ZIP export and
-independent hosting. The current review state lives in the running process;
-the author can save Markdown, but there is no portable, reopenable review file.
+**Local evidence.** The browser checks cover local review, marked feedback,
+build updates, resolve/reopen, Markdown export, portable review packets, ZIP
+export and independent hosting. The inbox stays in memory until you quit.
+Choose **Packet** before quitting to save a reopenable review.
 
-**Friction statement.** When a developer returns to a review or sends it into
-code review, they need the original project and a live PocketDeploy process,
-but today the review state is not a portable, reopenable artifact.
+**Friction statement.** When a developer returns to a review, they need to
+know which site a note describes. A screenshot or copied comment alone
+does not identify the files, route and viewport to check.
 
 **Historical context (v0.2/v0.3 prototype note):** When this journal began,
 review state lived only in memory. That prototype motivated versioned
@@ -220,7 +220,7 @@ verification work.
 | Scan a QR code from a phone on trusted Wi-Fi | **Implemented for static sites** | The laptop serves the snapshot and review shell; the QR is a private local invitation, not a public URL. |
 | Collect notes, viewport sizes and marked spots | **Implemented** | Notes record device, dimensions, marked spot, route, category and optional reproduction steps, and can be exported as Markdown or saved in a `.pocketreview` packet. |
 | Save, reopen and verify portable review packets (`.pocketreview`) | **Implemented** | Versioned packets store project fingerprint, build metadata and feedback without live links, cookies, credentials or site source bytes; verify/report via CLI or reopen with `--packet`. |
-| Route, category, reproduction steps and opt-in diagnostics | **Implemented** | Reviewers can attach route, category and reproduction steps; opt-in diagnostics record sanitized failed local HTTP requests, preview iframe load timing, and device pixel ratio (DPR) only when explicitly enabled — not cross-origin JS console errors. |
+| Route, category, reproduction steps and opt-in diagnostics | **Implemented** | The preview observes sanitized failed local HTTP paths during the session. Reviewers choose whether to attach them, iframe load timing and device pixel ratio to a note. They can also add a route, category and steps. Cross-origin JavaScript console errors are not collected. |
 | Carry notes into a corrected build with before/after comparison | **Implemented** | **Update build** preserves notes, route, viewport and routing; compare builds side by side with the original viewport, route and mark intact. **Start fresh** clears the review. |
 | JSON CLI reporting and reusable GitHub Action | **Implemented** | `check`, `pack`, `bundle-html`, `review verify`, `review report`, `manifest check` and `data merge` support structured `--json` output, and `.github/actions/pocketdeploy-check/action.yml` uploads reports and optional offline bundles as PR artifacts. |
 | Export a clean website ZIP | **Implemented** | The ZIP contains the accepted site files and no review controls or notes. |
@@ -868,7 +868,7 @@ python scripts/verify_release.py v0.4.0
 | macOS | `dist/pocketdeploy-macos-{amd64,arm64}.tar.gz` |
 | Linux | `dist/pocketdeploy-linux-{amd64,arm64}.tar.gz` |
 | Checksums | `dist/SHA256SUMS.txt` with one SHA-256 entry per archive |
-| Each archive | Native executable, first-run guide, MIT license, third-party notices and DM Sans license |
+| Each archive | Native executable, first-run guide, Weekend vote review and update, offline checklist, FieldBoard, MIT license, third-party notices and DM Sans license |
 
 [The builder](scripts/release.py) cross-compiles six targets with the version
 embedded. [The verifier](scripts/verify_release.py) checks checksums, exact

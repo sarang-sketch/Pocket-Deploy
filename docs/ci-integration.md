@@ -85,6 +85,12 @@ Only enable either sharing option if everyone who can download the artifact
 may read those notes. A mismatched or invalid packet produces neither a raw
 packet nor Markdown, even with both options enabled.
 
+To check the uploaded files on GitHub, run **Actions → CI → Run workflow**.
+The `review-artifacts` job uses the bundled Weekend vote example. It downloads
+five artifacts and checks that only `weekend-shared` contains the sample note.
+The mismatched and invalid cases must return errors and still provide JSON
+diagnostics. The same check runs before creating a draft or publishing a tag.
+
 ## Local CLI workflows
 
 Replace `./pocketdeploy` with `.\pocketdeploy.exe` in PowerShell.

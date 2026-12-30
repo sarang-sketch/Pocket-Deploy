@@ -6,6 +6,9 @@ offline HTML export and the optional FieldBoard full-stack example.
 
 ### What's new in v0.4.0
 
+- **Try a saved review.** Open the sample packet in `examples/review` on
+  Weekend vote, then update with the ZIP in that folder. Compare the marked
+  hiking row and check that only Build 2 shows the distance. See `START-HERE.txt`.
 - **Review accuracy.** Undoing an edit after a lost confirmation keeps the
   original retry ID. Compare reopens the marked route in both panes. Restored
   reports distinguish the build a packet was saved for from the reviewed build.
@@ -15,7 +18,6 @@ offline HTML export and the optional FieldBoard full-stack example.
   asset URLs. Strict mode rejects redirects to separate pages.
 - **CI sharing.** Review notes and packets require separate opt-ins and a
   matching fingerprint. Set `include-report: 'true'` to request Markdown.
-
 - **Track B Scan & Run (`pocketdeploy run`, `manifest check`).** Strictly opt-in
   `pocketdeploy-app/v1` manifest validation and local runtime orchestration:
   explicit argv execution (shell wrappers rejected), minimal env allowlist with

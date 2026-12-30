@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 import zipfile
 
-from release import NOTICES, OUT, ROOT, example_files
+from release import BUNDLED_EXAMPLES, NOTICES, OUT, ROOT, example_files
 
 
 def require(condition, message):
@@ -95,11 +95,23 @@ def smoke_test(archive_path, binary, version):
         site = ROOT / "internal" / "web" / "sample"
         run("pack", "--strict", "-o", "site.zip", str(site))
         run("check", "--strict", "site.zip")
+        packet = "examples/review/weekend-vote.pocketreview"
+        review = json.loads(run("review", "verify", "--json", "--packet", packet, "site.zip"))
+        require(review.get("matched") and review.get("openNotes") == 1,
+                "Demo packet must reopen on Weekend vote with one open note")
+        revised = "examples/review/weekend-vote-v2.zip"
+        run("check", "--strict", revised)
         with zipfile.ZipFile(work_path / "site.zip") as archive:
             expected = {p.relative_to(site).as_posix(): p.read_bytes()
                         for p in site.rglob("*") if p.is_file()}
             require({n: archive.read(n) for n in archive.namelist()} == expected,
                     "Sample site changed during export")
+        with zipfile.ZipFile(work_path / revised) as archive:
+            require(b"Follow the waterfall trail" in expected["index.html"], "Demo text no longer present")
+            expected["index.html"] = expected["index.html"].replace(
+                b"Follow the waterfall trail", b"4 km waterfall trail")
+            require({n: archive.read(n) for n in archive.namelist()} == expected,
+                    "Demo update must only change the hiking distance")
 
 
 def main(version):
@@ -124,7 +136,7 @@ def main(version):
                 require(files[arcname] == raw, f"Incorrect {arcname}: {path}")
             guide = files["START-HERE.txt"].decode("utf-8")
             require(guide.splitlines()[0] == f"PocketDeploy {version}", f"Wrong guide: {path}")
-            require("Python 3.10+" in guide and "examples/fullstack-board" in guide and "examples/offline-checklist" in guide,
+            require("Python 3.10+" in guide and all(f"examples/{name}" in guide for name in BUNDLED_EXAMPLES),
                     f"Guide missing prerequisite or bundled examples: {path}")
             require(check_platform(files[binary], target, cpu), f"Wrong platform: {path}")
             if (target, cpu) == (system, arch):

@@ -13,7 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
 NOTICES = [ROOT / "LICENSE", ROOT / "THIRD_PARTY_NOTICES.md", ROOT / "internal/web/static/DM-Sans-OFL.txt"]
-BUNDLED_EXAMPLES = ("fullstack-board", "offline-checklist")
+BUNDLED_EXAMPLES = ("fullstack-board", "offline-checklist", "review")
 SKIP_EXAMPLE_PARTS = {".pocketdeploy-data", "__pycache__"}
 
 
@@ -50,6 +50,15 @@ copy the Dashboard address from the terminal into your browser.
 
 Try the Weekend vote sample, or choose Open project for your own site.
 Use a trusted, built static site in the browser importer.
+
+Try a saved review on this computer (no phone or Python needed):
+1. In a fresh Weekend vote session, choose Feedback > Open, select
+   examples/review/weekend-vote.pocketreview and choose Restore review.
+2. Click the dimensions under the note to see the mark on Forest hike.
+3. Choose Open project > HTML or ZIP file, select
+   examples/review/weekend-vote-v2.zip and choose Update build.
+4. Choose Recheck this page, then Compare. Only Build 2 should say
+   "4 km waterfall trail". Choose Resolve after checking the change.
 
 Track B full-stack quickstart (included in this archive):
 - Prerequisite: Python 3.10+ on PATH (`python --version` or `python3 --version`).

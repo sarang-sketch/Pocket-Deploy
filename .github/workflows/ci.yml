@@ -60,3 +60,65 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm test
+
+  review-artifacts:
+    # Exercise real uploads on manual CI runs and both release paths.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check without a packet
+        uses: ./.github/actions/pocketdeploy-check
+        with:
+          site-path: internal/web/sample
+          artifact-name: weekend-absent
+      - name: Verify with default sharing settings
+        uses: ./.github/actions/pocketdeploy-check
+        with:
+          site-path: internal/web/sample
+          packet-path: examples/review/weekend-vote.pocketreview
+          artifact-name: weekend-default
+      - name: Explicitly share the matching sample
+        uses: ./.github/actions/pocketdeploy-check
+        with:
+          site-path: internal/web/sample
+          packet-path: examples/review/weekend-vote.pocketreview
+          include-packet: 'true'
+          include-report: 'true'
+          artifact-name: weekend-shared
+      - name: Reject the packet on the revised site
+        id: mismatch
+        continue-on-error: true
+        uses: ./.github/actions/pocketdeploy-check
+        with:
+          site-path: examples/review/weekend-vote-v2.zip
+          packet-path: examples/review/weekend-vote.pocketreview
+          include-packet: 'true'
+          include-report: 'true'
+          artifact-name: weekend-mismatch
+      - name: Reject a non-packet JSON file
+        id: invalid
+        continue-on-error: true
+        uses: ./.github/actions/pocketdeploy-check
+        with:
+          site-path: internal/web/sample
+          packet-path: tests/browser/package.json
+          include-packet: 'true'
+          include-report: 'true'
+          artifact-name: weekend-invalid
+      - name: Inspect the uploaded artifacts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          pattern: weekend-*
+          path: ${{ runner.temp }}/downloads
+      - name: Check results and reviewer text
+        env:
+          MISMATCH: ${{ steps.mismatch.outcome }}
+          INVALID: ${{ steps.invalid.outcome }}
+        run: |
+          test "$MISMATCH" = failure
+          test "$INVALID" = failure
+          python3 scripts/verify_review_artifacts.py "$RUNNER_TEMP/downloads"
