@@ -2,6 +2,8 @@
 
 Try the built-in Weekend vote example first. It gives everyone the same starting
 point for reproducing a preview or sharing problem.
+See [project.md](project.md) for the UI, review lifecycle, HTTP contract,
+implementation order and release checklist.
 
 ## Run a local build
 
@@ -33,7 +35,8 @@ go test ./...
 go build .
 ```
 
-For the automated browser check, build as above and install Node.js 24.
+For the automated browser check, build as above and install Node.js 24 and
+Python 3.10+ (`python` on Windows or `python3` on macOS/Linux).
 From the repository root:
 
 ```sh
@@ -45,9 +48,11 @@ npm test
 
 On Linux, use `npx playwright install --with-deps chromium` if browser
 dependencies are missing. This runs the real executable, imports a folder,
-sends a marked draft after rotating the view, downloads feedback and checks
-that exporting and reopening the site gives the original files. It only
-uses loopback. Node and Chromium are test tools, not app dependencies.
+sends a marked draft after rotating the view and verifies the fix on a second
+build. It also exercises a standalone quote, stops PocketDeploy and serves the
+extracted export from an independent Python server. A fresh browser votes and
+reloads the site. These checks only use loopback. Node, Python and Chromium
+are test tools, not app dependencies.
 
 For interface changes, try the affected flow with a keyboard and at a narrow
 phone width. Use **Try a review on this computer** to test feedback without
@@ -67,8 +72,8 @@ With Go on your PATH and Python 3.10 or newer, run this from the repository
 root (use `python3` if needed):
 
 ```sh
-python scripts/release.py v0.1.0
-python scripts/verify_release.py v0.1.0
+python scripts/release.py v0.2.0
+python scripts/verify_release.py v0.2.0
 ```
 
 This builds six archives in `dist/` (Windows, macOS and Linux for amd64 and

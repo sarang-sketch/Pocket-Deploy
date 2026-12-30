@@ -39,7 +39,7 @@
   <header>
     <div class="brand"><img alt="" src="/logo.svg" width="34" height="34"><span>PocketDeploy</span></div>
     <button id="project" class="project" aria-haspopup="dialog" title="Project settings and download" disabled>
-      <svg><use href="#folder"/></svg><span id="name">Loading…</span><span class="sample" id="sample" hidden>Sample</span><svg><use href="#down"/></svg>
+      <svg><use href="#folder"/></svg><span id="name">Loading…</span><span class="sample" id="sample" hidden>Sample</span><span class="sample" id="build" hidden></span><svg><use href="#down"/></svg>
     </button>
     <div class="actions">
       <button class="plain" id="helpButton" aria-label="Quick guide" aria-haspopup="dialog"><svg><use href="#help"/></svg><span>Quick guide</span></button>
@@ -77,18 +77,18 @@
       <section id="sharing" aria-label="Share preview">
         <div id="intro">
           <img class="send" src="/send.svg" width="319" height="108" alt="">
-          <h1>Try it on your phone</h1>
-          <p>Connect both devices to the same Wi-Fi, then start sharing to get a QR code.</p>
+          <h1 id="introTitle">Try it on your phone</h1>
+          <p id="introHint">Connect both devices to the same Wi-Fi, then start sharing to get a QR code.</p>
           <div id="networkRow" hidden>
             <svg><use href="#wifi"/></svg>
             <span id="networkDisplay"></span>
             <select id="network" aria-label="Choose local network"></select>
             <svg id="networkArrow"><use href="#down"/></svg>
           </div>
-          <div class="warning" id="noNetwork" hidden>Connect this computer to Wi-Fi or a local network. PocketDeploy will check again automatically.</div>
           <button class="primary" id="start" disabled><svg><use href="#scan"/></svg>Start sharing</button>
-          <p class="caption"><svg><use href="#lock"/></svg>Only people on this network with the link can join.</p>
+          <p class="caption" id="linkHint"><svg><use href="#lock"/></svg>Only people on this network with the link can join.</p>
           <button id="solo" class="textButton" disabled>Try a review on this computer</button>
+          <p class="caption" id="noNetwork" hidden>For phone sharing, connect to a local network. We’ll check again automatically.</p>
         </div>
         <div id="soloPanel" hidden>
           <div class="localStatus"><svg><use href="#lock"/></svg>This computer only</div>
@@ -119,6 +119,11 @@
           </div>
         </div>
         <p id="noNotes">Notes from reviewers will appear here with their screen size and any spots they mark.</p>
+        <div class="reviewProgress" id="progress" hidden>
+          <div class="line"><span id="summary" role="status"></span><button id="filterNotes" class="textButton" hidden>Hide resolved</button></div>
+          <progress id="completed" aria-label="Resolved feedback"></progress>
+          <p id="caughtUp" hidden>All notes resolved. Show resolved notes to reopen one.</p>
+        </div>
         <ul id="notes"></ul>
       </section>
     </aside>
@@ -138,6 +143,7 @@
       <ul id="files" tabindex="0" aria-label="Files in the site ZIP"></ul>
     </details>
     <ul id="warnings" class="warning" hidden></ul>
+    <p id="exportReview" hidden></p>
     <label class="toggle"><input type="checkbox" id="spa"><span>Single-page app routing</span></label>
     <p id="routingHint">Use this for apps with routes like <code>/about</code> that all open the same index.html.</p>
     <a class="primary" id="export" href="/api/export" download><svg><use href="#download"/></svg>Download site ZIP</a>
@@ -155,6 +161,8 @@
     <p>Choose <strong>Try a review on this computer</strong>, then <strong>Open reviewer tab</strong>. Send feedback there and return to this tab to see it. End the local review before sharing on Wi-Fi.</p>
     <h3>Collect feedback</h3>
     <p>Guests can mark a spot when they send a note. Select the dimensions under a note to see that size and position. The page and scroll position may differ. Save feedback as Markdown before changing projects or quitting.</p>
+    <h3>Check a fix</h3>
+    <p>Choose <strong>Open project</strong>, select your rebuilt site and choose <strong>Update build</strong> to keep the notes. Check the marked spot again, then choose <strong>Resolve</strong>. You can reopen any note.</p>
     <h3>Can’t connect?</h3>
     <p>Stay on the same network and keep this computer awake. Guest Wi-Fi can block connections between devices. Try a personal hotspot instead.</p>
     <p class="about"><span id="version"></span> <a href="/DM-Sans-OFL.txt" target="_blank" rel="noopener">Font license</a></p>
@@ -167,7 +175,11 @@
   <dialog id="confirm" aria-labelledby="confirmTitle">
     <h2 id="confirmTitle"></h2>
     <p id="confirmText"></p>
-    <form method="dialog"><button class="outline" value="cancel" autofocus>Cancel</button><button class="primary" id="proceed" value="ok">Continue</button></form>
+    <form method="dialog">
+      <button class="outline" value="cancel" autofocus>Cancel</button>
+      <button class="primary" id="proceed" value="ok">Continue</button>
+      <button class="primary" id="updateBuild" value="update" hidden>Update build</button>
+    </form>
   </dialog>
   <div id="toast" role="status" hidden><span></span><button class="icon" aria-label="Dismiss"><svg><use href="#close"/></svg></button></div>
   <div id="drop" hidden><svg><use href="#upload"/></svg>Drop a website folder, HTML or ZIP file</div>

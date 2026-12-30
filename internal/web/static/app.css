@@ -85,6 +85,7 @@ header {
 .project svg:last-child { width: 16px; }
 #name, #networkDisplay { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sample, #count {
+  flex: none;
   border-radius: 6px;
   background: var(--tint);
   color: #2549bd;
@@ -226,7 +227,7 @@ h1 + p { margin: 10px auto 23px; max-width: 34ch; }
 #network { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #network:disabled { cursor: default; }
 #networkArrow { width: 16px; }
-#solo { margin-top: 12px; font-size: 14px; }
+#solo.textButton { margin-top: 12px; font-size: 14px; }
 .localStatus {
   display: flex;
   align-items: center;
@@ -269,15 +270,36 @@ h1 + p { margin: 10px auto 23px; max-width: 34ch; }
 #saveNotes svg, #notes svg { width: 16px; height: 16px; }
 #clear { color: var(--sub); }
 #clear:hover { color: #a4292c; background: #fff3f3; }
+.reviewProgress { margin-top: 8px; font-size: 13px; color: var(--sub); }
+.reviewProgress .line { min-height: 32px; }
+#completed {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border: none;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #e6ebf4;
+  accent-color: #12714b;
+}
+#completed::-webkit-progress-bar { background: #e6ebf4; }
+#completed::-webkit-progress-value { background: #16835a; }
+#completed::-moz-progress-bar { background: #16835a; }
+#caughtUp, #exportReview { margin-top: 14px; }
+#exportReview { font-weight: 550; }
 #notes { list-style: none; padding: 0; }
 #notes li { padding-block: 16px; }
 #notes li + li { border-top: 1px solid var(--border); }
 #notes p { color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 #notes .line { flex-wrap: wrap; justify-content: flex-start; margin-top: 8px; font-size: 13px; color: var(--sub); gap: 6px; overflow-wrap: anywhere; }
 #notes time { margin-left: auto; }
-#notes button { padding-inline: 8px; background: var(--tint); gap: 4px; }
-#notes button:hover { color: #1439bd; background: #d7e2ff; }
+#notes .line button { padding-inline: 8px; background: var(--tint); gap: 4px; }
+#notes .line button:hover { color: #1439bd; background: #d7e2ff; }
 #notes button[aria-pressed="true"] { background: #ffede7; color: #953014; }
+.noteStatus { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; font-size: 13px; color: var(--sub); }
+.resolved .noteStatus span { color: #12714b; font-weight: 650; }
+.resolved .noteStatus span::before { content: "✓ "; }
+.resolveNote { min-height: 36px; }
 
 /* Dialogs and transient states */
 dialog {
@@ -335,12 +357,14 @@ dialog .primary { margin-top: 22px; }
   text-align: left;
   overflow-wrap: anywhere;
 }
-#noNetwork { margin-bottom: 15px; }
 #warnings { padding-left: 30px; }
 #warnings li + li { margin-top: 5px; }
 #confirm p { margin-top: 12px; }
 form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 form .primary { margin: 0; width: auto; min-height: 42px; font-size: 15px; }
+#confirm form:has(#updateBuild:not([hidden])) { display: grid; grid-template-columns: 1fr 1fr; }
+#updateBuild { grid-row: 1; grid-column: 1 / -1; min-height: 46px; }
+#confirm #proceed.outline { padding-inline: 6px; color: #a4292c; }
 #zoom { width: min(550px, calc(100% - 32px)); }
 #largeQr { display: block; max-width: 100%; width: min(100%, 60vh); margin: 6px auto; }
 #largeUrl { overflow-wrap: anywhere; text-align: center; }

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -64,7 +65,11 @@ func (s *Server) dashboard() http.Handler {
 		}
 		defer s.changes.Unlock()
 		if err := s.change(w, r); err != nil {
-			problem(w, http.StatusBadRequest, err.Error())
+			status := http.StatusBadRequest
+			if errors.Is(err, errChanged) {
+				status = http.StatusConflict
+			}
+			problem(w, status, err.Error())
 			return
 		}
 		s.state(w, r)
@@ -87,7 +92,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		"version": s.version, "revision": s.revision, "networks": nets,
 		"project": map[string]any{
 			"name": p.Name, "sample": s.isSample, "bytes": p.Size, "files": len(p.Files),
-			"spa": p.SPA, "warnings": p.Warnings,
+			"spa": p.SPA, "warnings": p.Warnings, "build": s.build,
 		},
 		"preview": s.local.url + "/", "sharing": sharing, "notes": s.notes,
 	}
@@ -138,25 +143,25 @@ func (s *Server) qr(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) change(w http.ResponseWriter, r *http.Request) error {
-	switch r.PathValue("action") {
-	case "import":
-		p, err := upload(w, r)
+	action := r.PathValue("action")
+	revision := r.Header.Get("X-PocketDeploy-Revision")
+	switch action {
+	case "import", "folder":
+		read := upload
+		if action == "folder" {
+			read = uploadFolder
+		}
+		p, err := read(w, r)
 		if err != nil {
 			return err
 		}
-		return s.replace(p, false)
-	case "folder":
-		p, err := uploadFolder(w, r)
-		if err != nil {
-			return err
-		}
-		return s.replace(p, false)
+		return s.replace(p, replacement{keep: r.URL.Query().Get("keep") == "1", revision: revision})
 	case "sample":
 		p, err := sample()
 		if err != nil {
 			return err
 		}
-		return s.replace(p, true)
+		return s.replace(p, replacement{sample: true, revision: revision})
 	case "solo":
 		return s.start(nil)
 	case "start":
@@ -181,8 +186,35 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request) error {
 		active.close()
 	case "clear":
 		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.changed(revision) {
+			return errChanged
+		}
 		s.notes = []note{}
-		s.mu.Unlock()
+		s.revision++
+	case "resolve":
+		var req struct {
+			ID       int   `json:"id"`
+			Resolved *bool `json:"resolved"`
+		}
+		if err := readJSON(w, r, &req); err != nil || req.Resolved == nil {
+			return errors.New("choose a note and its status")
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.changed(revision) {
+			return errChanged
+		}
+		i := slices.IndexFunc(s.notes, func(n note) bool { return n.ID == req.ID })
+		if i < 0 {
+			return errors.New("this note is no longer in the inbox")
+		}
+		if s.notes[i].Resolved != *req.Resolved {
+			// A concurrent state response may still be encoding the previous slice.
+			s.notes = slices.Clone(s.notes)
+			s.notes[i].Resolved = *req.Resolved
+			s.revision++
+		}
 	case "settings":
 		var req struct {
 			SPA *bool `json:"spa"`

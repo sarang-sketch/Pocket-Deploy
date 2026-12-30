@@ -1,4 +1,12 @@
-**Preview a static site on your phone, mark a problem and see it at the same size on your computer.** No phone app or hosting account is needed for a review.
+**Check a fix against the original feedback.** Open the rebuilt site and
+choose **Update build** to keep notes, marked positions and routing. Resolve
+or reopen individual notes, hide completed work and save the full Markdown
+report. **Start fresh** resets the review for a different project.
+
+The dashboard now prioritizes local review when there is no suitable network.
+It warns before clearing feedback if another note arrived while you were
+deciding. A new automated check serves the exported site after PocketDeploy
+stops, including a two-vote test from a fresh browser.
 
 | Computer | Download |
 | --- | --- |

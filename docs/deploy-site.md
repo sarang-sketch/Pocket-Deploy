@@ -5,7 +5,9 @@ practice run, use the **Weekend vote** sample already in PocketDeploy.
 
 1. Choose **Open project** and select the built folder, HTML file or ZIP.
    Check a phone layout and test a real interaction. If you make changes in
-   the source, rebuild it and reopen the new output before exporting.
+   the source, rebuild it and reopen the new output. Choose **Update build**
+   to keep the notes and routing. Recheck marked spots and resolve fixes
+   before exporting. **Start fresh** discards the previous feedback.
 2. Save feedback you want to keep. Choose **Export site → View files**.
    Review the list and fix missing assets. Check that external services will
    work from the final domain. A request to `localhost` will run against the

@@ -10,6 +10,7 @@ import (
 	"net/http/cookiejar"
 	"net/url"
 	"path"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -42,17 +43,73 @@ func launchWithNetworks(t *testing.T, networks []network) string {
 }
 
 type dashboardState struct {
-	Preview string
-	Sharing *struct {
+	Revision int
+	Preview  string
+	Sharing  *struct {
 		URL       string
 		Visitors  int
 		LocalOnly bool
 	}
 	Notes   []note
 	Project struct {
+		Build    int
+		SPA      bool
 		Sample   bool
 		Name     string
 		Warnings []string
+	}
+}
+
+func TestRetestBuild(t *testing.T) {
+	host, desktop, guest := launch(t), browser(), browser()
+	var state dashboardState
+	exchange(t, desktop, requestFile(host, "one.html", "<p>Original</p>"), 200, &state)
+	exchange(t, desktop, post(host+"/api/settings", `{"spa":true}`), 200, nil)
+	exchange(t, desktop, post(host+"/api/solo", "{}"), 200, &state)
+	first, link := state.Preview, state.Sharing.URL
+	base, _, _ := strings.Cut(link, "/join/")
+	get(t, guest, link, 200, nil)
+	stale := strconv.Itoa(state.Revision)
+	exchange(t, guest, post(base+"/_pd/notes", `{"message":"Add a price","width":320,"height":640,"spot":{"x":42,"y":99}}`), 200, nil)
+
+	// A reviewer can post while the host's confirmation dialog is open.
+	for _, req := range []*http.Request{post(host+"/api/clear", "{}"), requestFile(host, "oops.html", "Wrong")} {
+		req.Header.Set("X-PocketDeploy-Revision", stale)
+		exchange(t, desktop, req, 409, nil)
+	}
+	unchanged := requestFile(host, "renamed.html", "<p>Original</p>")
+	unchanged.URL.RawQuery = "keep=1"
+	exchange(t, desktop, unchanged, 400, nil)
+	get(t, desktop, host+"/api/state", 200, &state)
+	if state.Sharing == nil || state.Sharing.URL != link || state.Preview != first || len(state.Notes) != 1 || state.Project.Build != 1 {
+		t.Fatal("rejected update disrupted the review")
+	}
+	update := requestFile(host, "two.html", "<p>Price: $12</p>")
+	update.URL.RawQuery = "keep=1"
+	update.Header.Set("X-PocketDeploy-Revision", strconv.Itoa(state.Revision))
+	exchange(t, desktop, update, 200, &state)
+	if state.Preview == first || state.Sharing != nil || state.Project.Build != 2 || !state.Project.SPA ||
+		len(state.Notes) != 1 || state.Notes[0].Build != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{42, 99}) {
+		t.Fatalf("unexpected updated review: %+v", state)
+	}
+	if got := string(get(t, desktop, state.Preview, 200, nil)); got != "<p>Price: $12</p>" {
+		t.Fatal("old site still served")
+	}
+	if resp, err := guest.Get(link); err == nil {
+		resp.Body.Close()
+		t.Fatal("update left a previous invitation active")
+	}
+	for _, resolved := range []bool{true, false} {
+		body := `{"id":1,"resolved":` + strconv.FormatBool(resolved) + "}"
+		exchange(t, desktop, post(host+"/api/resolve", body), 200, nil)
+		get(t, browser(), host+"/api/state", 200, &state)
+		if state.Notes[0].Resolved != resolved {
+			t.Fatal("status was not saved on the host")
+		}
+	}
+	exchange(t, desktop, requestFile(host, "other.html", "<p>Start over</p>"), 200, &state)
+	if len(state.Notes) != 0 || state.Project.Build != 1 || state.Project.SPA {
+		t.Fatal("fresh project inherited the previous review")
 	}
 }
 

@@ -193,7 +193,7 @@ $("form").addEventListener("submit", async event => {
     toastTimer = setTimeout(() => { $("#toast").textContent = ""; }, 3000);
   } catch (failure) {
     error.textContent = failure instanceof TypeError || failure.name === "AbortError" || failure instanceof SyntaxError
-      ? "Couldn’t confirm delivery. Check your connection and try again."
+      ? "Couldn’t confirm delivery. Your draft is here. Check with the host before sending again."
       : failure.message;
     error.hidden = false;
   } finally {

@@ -20,15 +20,17 @@ function notify(message) {
 
 byId("toast").querySelector("button").onclick = () => { byId("toast").hidden = true; };
 
-function confirmAction(title, message, action) {
+function confirmAction(title, message, action, offerUpdate = false) {
   const dialog = byId("confirm");
   byId("confirmTitle").textContent = title;
   byId("confirmText").textContent = message;
   byId("proceed").textContent = action;
+  byId("updateBuild").hidden = !offerUpdate;
+  byId("proceed").className = offerUpdate ? "outline" : "primary";
   dialog.returnValue = "cancel";
   dialog.showModal();
   return new Promise(resolve => {
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "ok"), { once: true });
+    dialog.addEventListener("close", () => resolve(dialog.returnValue), { once: true });
   });
 }
 
@@ -38,6 +40,7 @@ function controls() {
     byId(id).disabled = disabled;
   }
   byId("start").disabled = disabled || !network.value;
+  for (const button of document.querySelectorAll(".resolveNote")) button.disabled = disabled;
   network.disabled = disabled || network.length < 2;
 }
 
@@ -64,7 +67,7 @@ async function poll() {
   }
 }
 
-async function change(action, body = {}) {
+async function change(action, body = {}, revision) {
   if (busy) return false;
   polling?.abort();
   polling = null;
@@ -72,6 +75,7 @@ async function change(action, body = {}) {
   controls();
   byId("settingsError").hidden = true;
   const headers = { "X-PocketDeploy": "1" };
+  if (revision != null) headers["X-PocketDeploy-Revision"] = String(revision);
   if (!(body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(body);
@@ -190,6 +194,8 @@ function renderProject(project) {
   byId("projectName").textContent = project.name;
   document.title = project.name + " · PocketDeploy";
   byId("sample").hidden = !project.sample;
+  byId("build").hidden = project.build === 1;
+  byId("build").textContent = "Build " + project.build;
   byId("useSample").hidden = project.sample;
   byId("spa").checked = project.spa;
   byId("routingHint").textContent = project.spa
@@ -213,8 +219,14 @@ function renderNetwork(networks) {
     return option;
   }));
   if (networks.some(n => n.ip === selected)) network.value = selected;
-  byId("networkRow").hidden = networks.length === 0;
-  byId("noNetwork").hidden = networks.length > 0;
+  const offline = networks.length === 0;
+  byId("networkRow").hidden = byId("start").hidden = byId("linkHint").hidden = offline;
+  byId("noNetwork").hidden = !offline;
+  byId("introTitle").textContent = offline ? "Review on this computer" : "Try it on your phone";
+  byId("introHint").textContent = offline
+    ? "Open a second tab to try the site and send feedback. No Wi-Fi needed."
+    : "Connect both devices to the same Wi-Fi, then start sharing to get a QR code.";
+  byId("solo").className = offline ? "primary" : "textButton";
   byId("networkArrow").hidden = networks.length < 2;
   network.onchange();
 }
@@ -245,9 +257,11 @@ function renderShare(sharing) {
 
 function noteRow(note) {
   const row = document.createElement("li");
+  row.dataset.note = note.id;
   const text = document.createElement("p");
   text.textContent = note.message;
   text.dir = "auto";
+  text.id = "note-" + note.id;
   const details = document.createElement("div");
   details.className = "line";
   const size = document.createElement("button");
@@ -272,26 +286,69 @@ function noteRow(note) {
   const date = new Date(note.created);
   time.textContent = date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   time.title = date.toLocaleString();
+  const status = document.createElement("div");
+  status.className = "noteStatus";
+  const origin = document.createElement("span");
+  const toggle = document.createElement("button");
+  toggle.className = "textButton resolveNote";
+  toggle.setAttribute("aria-describedby", text.id);
+  toggle.onclick = async () => {
+    const resolved = !row.classList.contains("resolved");
+    if (await change("resolve", { id: note.id, resolved }, state.revision) && row.hidden) {
+      byId("filterNotes").focus();
+    }
+  };
+  status.append(origin, toggle);
   details.append(note.device, size, time);
-  row.append(text, details);
+  row.append(text, details, status);
   return row;
 }
 
+let openOnly = false;
+byId("filterNotes").onclick = () => {
+  openOnly = !openOnly;
+  renderNotes(state.notes);
+};
+
 function renderNotes(previous) {
   const notes = state.notes;
-  if (previous && previous[0]?.id === notes[0]?.id) return;
+  const done = notes.filter(note => note.resolved).length;
+  const open = notes.length - done;
+  if (!done) openOnly = false;
+  const summary = done + " of " + notes.length + " resolved";
+  byId("progress").hidden = byId("exportReview").hidden = !notes.length;
+  byId("summary").textContent = summary;
+  byId("completed").max = notes.length || 1;
+  byId("completed").value = done;
+  byId("filterNotes").hidden = !done;
+  byId("filterNotes").textContent = openOnly ? "Show all" : "Hide resolved";
+  byId("caughtUp").hidden = !openOnly || !!open;
+  byId("exportReview").textContent = open
+    ? open + (open === 1 ? " note is" : " notes are") + " still open. You can export now or check the fixes first."
+    : "All feedback resolved. Notes stay out of the ZIP.";
   byId("count").textContent = notes.length;
   byId("count").classList.toggle("active", !!notes.length);
   byId("noNotes").hidden = !!notes.length;
   document.querySelector(".noteActions").hidden = !notes.length;
   byId("sharing").classList.toggle("hasNotes", !!notes.length);
   if (marked && !notes.some(note => note.id === marked.id)) showMark();
-  // Prepend without replacing existing buttons, preserving keyboard focus.
+  // Reuse rows so incoming notes and status updates preserve keyboard focus.
   const list = byId("notes");
-  const kept = notes.findIndex(note => note.id === previous?.[0]?.id);
-  if (kept < 0) list.replaceChildren(...notes.map(noteRow));
-  else list.prepend(...notes.slice(0, kept).map(noteRow));
-  if (previous && notes.length) notify("New feedback from " + notes[0].device);
+  const rows = new Map([...list.children].map(row => [Number(row.dataset.note), row]));
+  const added = [];
+  for (const note of notes) {
+    const row = rows.get(note.id) || noteRow(note);
+    if (!rows.delete(note.id)) added.push(row);
+    row.hidden = openOnly && note.resolved;
+    row.classList.toggle("resolved", note.resolved);
+    row.querySelector(".noteStatus span").textContent =
+      (note.resolved ? "Resolved" : "Open") + " · Build " + note.build;
+    row.querySelector(".resolveNote").textContent = note.resolved ? "Reopen" : "Resolve";
+    if (row.hidden && marked?.id === note.id) showMark();
+  }
+  for (const obsolete of rows.values()) obsolete.remove();
+  list.prepend(...added);
+  if (previous && added.length) notify("New feedback from " + notes[0].device);
 }
 
 function render(next) {
@@ -308,7 +365,7 @@ function render(next) {
   if (JSON.stringify(previous?.networks) !== JSON.stringify(next.networks)) renderNetwork(next.networks || []);
   if (!previous || previous.sharing?.url !== next.sharing?.url) renderShare(next.sharing);
   if (next.sharing) byId("visitors").textContent = next.sharing.visitors + " viewing";
-  renderNotes(previous?.notes);
+  if (previous?.revision !== next.revision) renderNotes(previous?.notes);
   controls();
 }
 
@@ -334,7 +391,16 @@ byId("spa").onchange = async () => {
 
 async function replace(action, data) {
   if (busy || !state) return;
-  if (state.sharing || state.notes.length) {
+  const revision = state.revision;
+  let keep = false;
+  if (action !== "sample" && (state.notes.length || state.project.build > 1 || state.project.spa)) {
+    const impact = state.sharing ? " Either choice ends the current review link." : "";
+    const choice = await confirmAction("Is this an updated build?",
+      "Update build keeps feedback and routing so you can check fixes. Start fresh clears both for a different project." + impact,
+      "Start fresh", true);
+    if (choice !== "update" && choice !== "ok") return;
+    keep = choice === "update";
+  } else if (state.sharing || state.notes.length) {
     const impact = [
       state.sharing && (state.sharing.localOnly ? "end the local review" : "stop sharing"),
       state.notes.length && "clear feedback",
@@ -342,12 +408,13 @@ async function replace(action, data) {
     const confirmed = await confirmAction("Replace this project?",
       "Opening another project will " + impact + ". Download anything you want to keep first.",
       action === "sample" ? "Switch to sample" : "Open project");
-    if (!confirmed) return;
+    if (confirmed !== "ok") return;
   }
   byId("loading").hidden = false;
-  if (await change(action, data)) {
+  if (await change(keep ? action + "?keep=1" : action, data, revision)) {
     byId("settings").close();
     if (state.project.warnings?.length) byId("settings").showModal();
+    else if (keep) notify("Build " + state.project.build + " loaded. Feedback and routing kept.");
   } else {
     byId("loading").hidden = true;
   }
@@ -486,9 +553,12 @@ byId("copyLink").onclick = async () => {
 byId("saveNotes").onclick = () => {
   // Indent user text as literal Markdown so links and HTML stay plain text.
   const literal = text => text.replace(/\r\n?/g, "\n").replace(/^/gm, "    ");
-  const lines = ["# PocketDeploy feedback", "", literal(state.project.name), ""];
+  const resolved = state.notes.filter(note => note.resolved).length;
+  const lines = ["# PocketDeploy feedback", "", literal(state.project.name), "",
+    "Current build: " + state.project.build + " · " + resolved + " of " + state.notes.length + " resolved", ""];
   for (const note of state.notes) {
-    lines.push("## " + note.device + " · " + note.width + " × " + note.height,
+    lines.push("## " + (note.resolved ? "Resolved" : "Open") + " · Build " + note.build +
+      " · " + note.device + " · " + note.width + " × " + note.height,
       "", new Date(note.created).toISOString(), "");
     if (note.spot) lines.push("Marked position: " + note.spot.x + " px from the left, " +
       note.spot.y + " px from the top of the preview.", "");
@@ -502,8 +572,9 @@ byId("saveNotes").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 byId("clear").onclick = async () => {
-  if (await confirmAction("Clear all feedback?", "This permanently removes the notes from this project.", "Clear all")) {
-    await change("clear");
+  const revision = state.revision;
+  if (await confirmAction("Clear all feedback?", "This permanently removes the notes from this project.", "Clear all") === "ok") {
+    await change("clear", {}, revision);
   }
 };
 

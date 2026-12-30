@@ -22,7 +22,7 @@ put a website online, [deploy your exported site instead](deploy-site.md).
    run `git init -b main`, `git add .` and `git commit -m "Initial release"`
    in the folder containing `go.mod` before connecting the remote.
 3. In **Actions → Release → Run workflow**, select `main`, enter a new version
-   such as `v0.1.0` and run it. The workflow tests on Windows, Linux and macOS,
+   such as `v0.2.0` and run it. The workflow tests on Windows, Linux and macOS,
    runs the browser flow on Linux, builds the six archives and verifies their
    contents. It creates a **draft** in **Releases**. The repository must allow
    GitHub Actions and the release job's `contents: write` permission.
@@ -52,7 +52,7 @@ sha256sum pocketdeploy-linux-amd64.tar.gz
 ## Later releases
 
 Update [the release notes](release-notes.md) and use the same draft workflow
-with an unused version. As an alternative, pushing a tag such as `v0.1.1`
+with an unused version. As an alternative, pushing a tag such as `v0.2.1`
 **publishes automatically** after checks pass. Use only one route per version.
 If a draft already exists, edit it in Releases or delete that draft before
 trying the same version again. Do not move an existing published tag.

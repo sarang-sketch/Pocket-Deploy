@@ -2,10 +2,12 @@
 package web
 
 import (
+	"bytes"
 	"embed"
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"net"
 	"net/http"
 	"sort"
@@ -136,6 +138,7 @@ type Server struct {
 	project      *bundle.Project
 	isSample     bool
 	revision     int
+	build        int
 	active       *review
 	notes        []note
 	nextID       int
@@ -158,7 +161,7 @@ func New(version string, port int, initial *bundle.Project) (*Server, error) {
 		return nil, fmt.Errorf("cannot open local dashboard: %w", err)
 	}
 	s := &Server{version: version, host: host, listNetworks: networks}
-	if err := s.replace(initial, isSample); err != nil {
+	if err := s.replace(initial, replacement{sample: isSample}); err != nil {
 		host.close()
 		return nil, err
 	}
@@ -180,22 +183,54 @@ func (s *Server) Close() {
 	active.close()
 }
 
-// Swap only after a successful import and bind. A replacement gets a fresh
-// origin (including browser storage), and never inherits an open share.
-func (s *Server) replace(p *bundle.Project, isSample bool) error {
+type replacement struct {
+	sample, keep bool
+	revision     string
+}
+
+var errChanged = errors.New("the review changed while you were deciding. Check the latest feedback and try again")
+
+// Called with mu held at the point of deletion, not before reading the upload.
+func (s *Server) changed(revision string) bool {
+	return revision != "" && revision != strconv.Itoa(s.revision)
+}
+
+// Never carry a live invitation over to files the host hasn't shared.
+func (s *Server) replace(p *bundle.Project, opts replacement) error {
+	if opts.keep {
+		s.mu.Lock()
+		current := s.project
+		s.mu.Unlock()
+		// File maps are immutable. Compare outside the lock so a large site
+		// doesn't block a reviewer sending a note.
+		if maps.EqualFunc(current.Files, p.Files, bytes.Equal) {
+			return errors.New("these files match the current build. Rebuild your site and choose the updated output")
+		}
+	}
 	local, err := bind("127.0.0.1", 0)
 	if err != nil {
 		return errors.New("could not open a local preview port")
 	}
 	s.mu.Lock()
-	if s.closed {
+	if s.closed || s.changed(opts.revision) {
+		closed := s.closed
 		s.mu.Unlock()
 		local.close()
-		return http.ErrServerClosed
+		if closed {
+			return http.ErrServerClosed
+		}
+		return errChanged
 	}
 	old, active := s.local, s.active
-	s.local, s.project, s.isSample = local, p, isSample
-	s.active, s.notes = nil, []note{}
+	if opts.keep {
+		p.SPA = s.project.SPA
+		s.build++
+	} else {
+		s.notes = []note{}
+		s.build = 1
+	}
+	s.local, s.project, s.isSample = local, p, opts.sample
+	s.active = nil
 	s.revision++
 	s.mu.Unlock()
 	go local.serve(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

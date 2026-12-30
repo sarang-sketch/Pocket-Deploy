@@ -18,13 +18,15 @@ type spot struct {
 }
 
 type note struct {
-	ID      int       `json:"id"`
-	Message string    `json:"message"`
-	Width   int       `json:"width"`
-	Height  int       `json:"height"`
-	Spot    *spot     `json:"spot,omitempty"`
-	Device  string    `json:"device"`
-	Created time.Time `json:"created"`
+	ID       int       `json:"id"`
+	Build    int       `json:"build"`
+	Resolved bool      `json:"resolved"`
+	Message  string    `json:"message"`
+	Width    int       `json:"width"`
+	Height   int       `json:"height"`
+	Spot     *spot     `json:"spot,omitempty"`
+	Device   string    `json:"device"`
+	Created  time.Time `json:"created"`
 }
 
 type visitor struct {
@@ -241,10 +243,11 @@ func (v *review) feedback(w http.ResponseWriter, r *http.Request) {
 	g.posted, g.seen = now, now
 	s.nextID++
 	n := note{
-		ID: s.nextID, Message: input.Message, Device: device(r.UserAgent()), Created: now,
+		ID: s.nextID, Build: s.build, Message: input.Message, Device: device(r.UserAgent()), Created: now,
 		Width: input.Width, Height: input.Height, Spot: input.Spot,
 	}
 	s.notes = append([]note{n}, s.notes...)
+	s.revision++
 	s.mu.Unlock()
 	jsonReply(w, http.StatusOK, map[string]bool{"ok": true})
 }

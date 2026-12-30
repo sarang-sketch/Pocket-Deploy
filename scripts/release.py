@@ -43,6 +43,11 @@ choose Mark a spot, tap Forest hike, then choose Send note.
 Return to the dashboard and click the dimensions under your note to see
 the mark. Choose Stop sharing or End local review to retire the link.
 
+To check a fix, edit and rebuild your site, then open the changed output.
+Choose Update build to keep your feedback and routing. Recheck the original
+mark, then choose Resolve or Reopen. Save downloads a Markdown report of all
+notes. Start fresh resets the review for a different project.
+
 To publish your site:
 1. Choose Export site, check View files and review any warnings.
 2. Choose Download site ZIP and extract it into an empty folder.

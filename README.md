@@ -10,7 +10,7 @@ One executable runs the dashboard and serves your site over local Wi-Fi.
 Reviewers use their browser. No account, public URL or phone app required.
 When the site is ready, export the reviewed files as a ZIP for your static host.
 
-[Get started](#get-pocketdeploy) · [Deploy a website](docs/deploy-site.md) · [Publish PocketDeploy](docs/publish.md)
+[Get started](#get-pocketdeploy) · [Engineering & UX guide](project.md) · [Deploy a website](docs/deploy-site.md) · [Publish PocketDeploy](docs/publish.md)
 
 ![PocketDeploy dashboard with the Weekend vote preview, phone sharing controls and feedback inbox](docs/dashboard.png)
 
@@ -60,10 +60,23 @@ If the page needs scripts, styles or images, include them alongside
 `index.html` in the folder or ZIP. For a framework project, build it first
 and choose the output directory, often `dist/` or `out/`.
 
-PocketDeploy takes a snapshot. After a rebuild, open the project again to
-pick up changes. Replacing a project ends the current share and clears its
-feedback. Click the project name to enable **Single-page app routing**
-for routes like `/checkout`.
+PocketDeploy takes a snapshot. Click the project name to enable **Single-page
+app routing** for routes like `/checkout`. Reloading the preview rereads the
+snapshot. Use **Open project** to pick up changes from disk.
+
+### Check a fix without losing the note
+
+1. Edit your site, rebuild it and open the changed output. Choose **Update
+   build** to keep feedback and routing. The old review link stops working.
+2. Select the original dimensions again and check your fix. Each note shows
+   the build it came from. Use **Resolve** or **Reopen** to track your work.
+3. **Hide resolved** filters the list. **Save** downloads all notes and their
+   statuses. Save before quitting: the inbox lives in the running app.
+
+For a different site, choose **Start fresh** to reset feedback and routing.
+Try the [full walkthrough](project.md#try-the-workflow) with Weekend vote.
+
+### Export the reviewed site
 
 Choose **Export site → View files** to check exactly what will ship. Review
 warnings, choose **Download site ZIP** and extract it. Upload the folder

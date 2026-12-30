@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -15,14 +15,14 @@ const exe = process.argv[2] ? resolve(process.argv[2])
 const sample = join(root, "internal", "web", "sample");
 const work = await mkdtemp(join(tmpdir(), "pocketdeploy-"));
 
-async function dashboard(server) {
+async function address(server, prefix) {
   const lines = createInterface({ input: server.stdout });
   const timeout = setTimeout(() => server.kill(), 15000);
   try {
     for await (const line of lines) {
-      if (line.startsWith("Dashboard: ")) return line.slice("Dashboard: ".length);
+      if (line.startsWith(prefix)) return line.slice(prefix.length);
     }
-    throw Error("PocketDeploy exited before opening the dashboard");
+    throw Error("Server exited before printing " + prefix);
   } finally {
     clearTimeout(timeout);
     lines.close();
@@ -91,7 +91,8 @@ async function review(browser, url) {
   await guest.getByText("Mark a spot").waitFor();
   await guest.close();
 
-  await host.locator("#notes button").click();
+  const spot = host.getByRole("button", { name: /Show marked spot at/ });
+  await spot.click();
   await host.locator("#pin").waitFor();
   assert.equal(await host.textContent("#dimensions"), frame.width + " × " + frame.height);
   await host.click("#end");
@@ -108,8 +109,31 @@ async function review(browser, url) {
     assert(Math.abs(mark.x + mark.width / 2 - preview.x - x * preview.width / frame.width) < 1);
     assert(Math.abs(mark.y + mark.height / 2 - preview.y - y * preview.height / frame.height) < 1);
   }
+  // Rebuild the actual HTML, then recheck the original note against it.
+  const revised = join(work, "revised");
+  await cp(sample, revised, { recursive: true });
+  const entry = join(revised, "index.html");
+  await writeFile(entry, (await readFile(entry, "utf8")).replace("Follow the waterfall trail", "4 km waterfall trail"));
+  await host.setInputFiles("#directory", revised);
+  await host.locator("#updateBuild").click();
+  await app.getByText("4 km waterfall trail").waitFor();
+  assert.equal(await host.textContent("#build"), "Build 2");
+  await spot.click();
+  await host.locator("#pin").waitFor();
+  await host.getByRole("button", { name: "Resolve", exact: true }).click();
+  await host.getByText("1 of 1 resolved").waitFor();
+  await host.reload();
+  await host.getByText("Resolved · Build 1").waitFor();
+  await host.click("#filterNotes");
+  assert(await host.locator("#caughtUp").isVisible());
+  await host.click("#filterNotes");
+  await host.getByRole("button", { name: "Reopen" }).click();
+  await host.getByText("0 of 1 resolved").waitFor();
+  await host.getByRole("button", { name: "Resolve", exact: true }).click();
+  await host.getByText("1 of 1 resolved").waitFor();
   const notes = await readFile(await download(host, "#saveNotes", "notes.md"), "utf8");
   assert(notes.includes(message) && notes.includes(x + " px") && notes.includes(y + " px"));
+  assert(notes.includes("Current build: 2") && notes.includes("Resolved · Build 1"));
   assert(!notes.includes("/join/"));
 
   await host.click("#openExport");
@@ -117,25 +141,72 @@ async function review(browser, url) {
   await host.locator("#files li").filter({ hasText: "vote.js" }).waitFor();
   const site = await download(host, "#export", "site.zip");
   const reference = join(work, "reference.zip");
-  execFileSync(exe, ["pack", "--strict", "-o", reference, sample]);
-  assert.deepEqual(await readFile(site), await readFile(reference), "ZIP differs from original site");
+  execFileSync(exe, ["pack", "--strict", "-o", reference, revised]);
+  assert.deepEqual(await readFile(site), await readFile(reference), "ZIP differs from revised site");
   await host.keyboard.press("Escape");
   await host.setInputFiles("#file", site);
   await host.click("#proceed");
   await host.locator("#name").getByText("site", { exact: true }).waitFor();
+  await host.locator("#noNotes").waitFor();
+  await app.getByText("4 km waterfall trail").waitFor();
   await app.getByText("Cast vote").click();
   await app.getByText("The votes so far").waitFor();
   assert.deepEqual(errors, []);
-  console.log("Passed: folder import → review → draft → mark → Markdown → site ZIP → reopen → vote");
+  await host.setInputFiles("#file", join(root, "examples", "quote", "PocketDeploy-Reply.html"));
+  await app.getByText("4 hr", { exact: true }).click();
+  await app.getByText("30", { exact: true }).click();
+  await app.getByText("2 days", { exact: true }).click();
+  assert.equal(await app.locator("#price").textContent(), "₹28,000");
+  assert.equal(await app.locator("#reply").inputValue(), "Q27-v1 / 4h / 30 photos / 2d");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+  console.log("Passed: review → mark → update → resolve/reopen → Markdown → ZIP → vote → standalone quote");
+  return site;
+}
+
+async function deployedSite(browser, zip) {
+  const python = process.platform === "win32" ? "python" : "python3";
+  const server = spawn(python, [join(root, "tests/browser/serve_export.py"), zip],
+    { windowsHide: true, stdio: ["ignore", "pipe", "inherit"] });
+  const closed = once(server, "close");
+  try {
+    const url = await address(server, "Static: ");
+    const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 360, height: 780 } });
+    page.setDefaultTimeout(8000);
+    const failures = [];
+    page.on("pageerror", error => failures.push(error.message));
+    page.on("requestfailed", req => failures.push(req.url()));
+    page.on("response", response => { if (!response.ok()) failures.push(response.url()); });
+    await page.route("**/*", route => route.request().url().startsWith(url) ? route.continue() : route.abort());
+    await page.goto(url);
+    await page.getByText("4 km waterfall trail").tap();
+    await page.getByText("Cast vote").tap();
+    await page.getByText("Next voter").tap();
+    await page.getByRole("radio", { name: /Beach day/ }).tap();
+    await page.getByText("Cast vote").tap();
+    await page.getByText("2 votes on this device").waitFor();
+    assert.deepEqual(await page.locator("progress").evaluateAll(bars => bars.map(bar => bar.value)), [0, 1, 1]);
+    await page.reload();
+    await page.getByText("Cast vote").waitFor();
+    assert(await page.evaluate(() => [...document.images].every(image => image.naturalWidth > 0)));
+    assert.deepEqual(failures, []);
+    console.log("Passed: PocketDeploy stopped → extracted site → two votes → reload");
+  } finally {
+    server.kill();
+    await closed;
+  }
 }
 
 let browser;
 const server = spawn(exe, ["--no-open"], { windowsHide: true, stdio: ["ignore", "pipe", "inherit"] });
 const closed = once(server, "close");
 try {
-  const url = await dashboard(server);
+  const url = await address(server, "Dashboard: ");
   browser = await chromium.launch();
-  await review(browser, url);
+  const zip = await review(browser, url);
+  server.kill();
+  await closed;
+  await deployedSite(browser, zip);
 } finally {
   server.kill();
   await browser?.close();
