@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a4deff">
+  <title>Weekend vote</title>
+  <link rel="icon" href="picnic.svg">
+  <link rel="stylesheet" href="vote.css">
+  <script defer src="vote.js"></script>
+</head>
+<body>
+  <main>
+    <div class="postcard">
+      <img src="weekend.svg" alt="A yellow camper van parked by a mountain lake in the sunshine.">
+    </div>
+    <section aria-labelledby="title">
+      <h1 id="title" tabindex="-1">Weekend vote</h1>
+      <p id="prompt">Pick a plan, then pass the phone.</p>
+      <form>
+        <fieldset aria-label="Weekend plans">
+          <label>
+            <img src="picnic.svg" alt="">
+            <span>Lakeside picnic<small>Lunch by the water</small></span>
+            <input type="radio" name="plan" value="picnic" checked>
+          </label>
+          <label>
+            <img src="hike.svg" alt="">
+            <span>Forest hike<small>Follow the waterfall trail</small></span>
+            <input type="radio" name="plan" value="hike">
+          </label>
+          <label>
+            <img src="beach.svg" alt="">
+            <span>Beach day<small>Swim until sunset</small></span>
+            <input type="radio" name="plan" value="beach">
+          </label>
+        </fieldset>
+        <button type="submit">Cast vote</button>
+      </form>
+      <div id="results" hidden>
+        <ul aria-label="Votes by plan"></ul>
+        <button type="button" id="next">Next voter</button>
+      </div>
+      <footer>Votes stay here until you reload.</footer>
+    </section>
+  </main>
+</body>
+</html>

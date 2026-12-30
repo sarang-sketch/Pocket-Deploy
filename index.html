@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Preview a single HTML page, mark a problem and send a reproducible note to your coding agent. No installation or account.">
+  <title>PocketDeploy · Browser review</title>
+  <link rel="icon" href="logo.svg">
+  <link rel="stylesheet" href="app.css">
+  <link rel="alternate" type="text/plain" href="llms.txt" title="Agent guide">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="logo.svg" width="38" height="38" alt="">PocketDeploy</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/sarang-sketch/Pocket-Deploy">GitHub</a>
+      <a href="llms.txt">For agents</a>
+      <button id="desktop" class="outline">Get desktop</button>
+    </nav>
+  </header>
+  <main>
+    <section class="desk" aria-label="Preview controls">
+      <div class="intro">
+        <h1>Mark the spot.<br>Check the fix.</h1>
+        <p id="lead">Try the live sample, or paste a single HTML page. Mark what needs work and copy the feedback to your coding agent.</p>
+      </div>
+      <div class="tools">
+        <div class="pair"><button id="open">Paste HTML</button><button id="link" class="outline">Copy preview link</button></div>
+        <div id="updates" hidden>
+          <div class="pair">
+            <button id="watch" class="quiet" aria-pressed="false">Watch GitHub file</button>
+            <button id="review" hidden>Review update</button>
+          </div>
+          <p id="watchStatus" role="status"></p>
+        </div>
+        <button id="sample" class="quiet" hidden>Return to Weekend vote</button>
+      </div>
+      <div class="feedback">
+        <div class="heading"><h2>Feedback</h2><button id="mark" aria-pressed="false" class="quiet">Mark a spot</button></div>
+        <p id="position" role="status">Choose a spot to attach its position to your note.</p>
+        <label for="note" class="sr">Feedback for your agent</label>
+        <textarea id="note" rows="3" maxlength="1500" placeholder="What should change here?"></textarea>
+        <div class="pair"><button id="copy" disabled>Copy for agent</button><button class="quiet" id="clear">Clear</button></div>
+        <p id="status" role="status"></p>
+      </div>
+    </section>
+    <section class="stage" aria-label="Live page">
+      <div class="toolbar">
+        <strong id="title">Weekend vote</strong>
+        <div class="switch" id="builds" role="group" aria-label="Choose a build">
+          <button id="before" aria-pressed="true">Before</button>
+          <button id="after" aria-pressed="false">After</button>
+        </div>
+        <button id="reload" class="quiet" aria-label="Reload preview" title="Reload preview">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
+        </button>
+      </div>
+      <div class="surface">
+        <div id="frame">
+          <iframe title="Interactive preview" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+          <button id="pick" aria-label="Choose a point with the arrow keys, then press Enter" hidden></button>
+          <span id="pin" hidden></span>
+        </div>
+      </div>
+      <p id="hint">Compare the Forest hike description before and after the edit.</p>
+    </section>
+  </main>
+  <footer>Browser review runs in this tab. For folders, ZIPs and live Wi-Fi sharing, use <a href="https://github.com/sarang-sketch/Pocket-Deploy/releases/latest">PocketDeploy desktop</a>.</footer>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="edit">
+      <h2 id="editorTitle">Preview a single page</h2>
+      <p id="warning">Use self-contained HTML with inline styles and scripts. Only run code you trust. Remote assets and API calls are restricted.</p>
+      <p id="origin" hidden></p>
+      <label for="code">HTML source</label>
+      <textarea id="code" rows="11" spellcheck="false" required placeholder="<!doctype html>…"></textarea>
+      <p id="issue" role="alert"></p>
+      <div class="pair"><button type="submit" id="run">Run preview</button><button type="button" data-close class="outline">Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="share" aria-labelledby="shareTitle">
+    <h2 id="shareTitle">Share preview</h2>
+    <p id="explain"></p>
+    <textarea rows="5" id="output" readonly aria-label="Text to copy"></textarea>
+    <div class="pair"><button id="confirmCopy">Copy</button><button class="outline" data-close>Close</button></div>
+    <p id="copyStatus" role="status"></p>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="downloadTitle">
+    <h2 id="downloadTitle">Get PocketDeploy</h2>
+    <p>Choose your computer and processor. Extract the archive and open START-HERE.txt.</p>
+    <div id="platforms"></div>
+    <div class="pair"><a href="https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/SHA256SUMS.txt">Checksums</a><button data-close class="outline">Close</button></div>
+  </dialog>
+  <noscript>Enable JavaScript for interactive reviews, or <a href="https://github.com/sarang-sketch/Pocket-Deploy/releases/latest">download the desktop app</a>.</noscript>
+</body>
+</html>
