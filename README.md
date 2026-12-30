@@ -8,6 +8,9 @@ your preview to match and see the marked spot.
 
 One executable runs the dashboard and serves your site over local Wi-Fi.
 Reviewers use their browser. No account, public URL or phone app required.
+When the site is ready, export the reviewed files as a ZIP for your static host.
+
+[Get started](#get-pocketdeploy) · [Deploy a website](docs/deploy-site.md) · [Publish PocketDeploy](docs/publish.md)
 
 ![PocketDeploy dashboard with the Weekend vote preview, phone sharing controls and feedback inbox](docs/dashboard.png)
 
@@ -59,8 +62,13 @@ and choose the output directory, often `dist/` or `out/`.
 
 PocketDeploy takes a snapshot. After a rebuild, open the project again to
 pick up changes. Replacing a project ends the current share and clears its
-feedback. Click the project name to download a ZIP of the files being
-previewed or enable **Single-page app routing** for routes like `/checkout`.
+feedback. Click the project name to enable **Single-page app routing**
+for routes like `/checkout`.
+
+Choose **Export site → View files** to check exactly what will ship. Review
+warnings, choose **Download site ZIP** and extract it. Upload the folder
+containing `index.html` to a static host. The ZIP excludes notes and review
+links. [Deployment guide and SPA routing](docs/deploy-site.md).
 
 For another example, open [the standalone quote](examples/quote/PocketDeploy-Reply.html)
 in PocketDeploy and try changing the photography package on your phone.
@@ -75,11 +83,12 @@ with `.\pocketdeploy.exe`.
 ./pocketdeploy ./my-site                    # Preview a built folder
 ./pocketdeploy --no-open --port 8080        # Print the dashboard URL
 ./pocketdeploy check ./my-site              # Inspect files without starting a server
-./pocketdeploy pack -o site.zip ./my-site   # Write a new ZIP; never overwrite one
+./pocketdeploy pack --strict -o site.zip ./my-site  # Stop on warnings; never overwrite
 ./pocketdeploy --spa site.zip               # Use index.html for client-side routes
 ```
 
-Sharing starts only from the dashboard. Press **Ctrl+C** in the terminal
+Add `--strict` to `check` or `pack` to fail on warnings. By default, a
+warning is advisory. Sharing starts only from the dashboard. Press **Ctrl+C** in the terminal
 to quit. Closing the browser tab leaves PocketDeploy running.
 
 ## What works locally

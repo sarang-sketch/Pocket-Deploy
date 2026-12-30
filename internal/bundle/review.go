@@ -15,13 +15,15 @@ import (
 var (
 	htmlAsset = regexp.MustCompile(`(?i)<(?:script|img|source|video|audio|iframe|embed|link)\b[^>]*?\s(?:src|poster|href)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^"'\s<>]+))`)
 	metadata  = regexp.MustCompile(`(?i)^<link\s[^>]*?\brel\s*=\s*["']?(?:canonical|alternate|author|license)\b`)
+	cssAsset  = regexp.MustCompile(`(?i)(?:\burl\(\s*|@import\s+)(?:"([^"]+)"|'([^']+)'|([^"'\s)]+))`)
 	request   = regexp.MustCompile(`(?i)(?:\b(?:fetch|WebSocket|EventSource|import|url)\s*\(\s*|@import\s+|\b(?:from|import)\s+)["']?((?:(?:https?|wss?):)?//[^"')\s<>]+|/api(?:/[^"')\s<>]*)?\b)`)
 )
 
 func review(files map[string][]byte) []string {
 	var local, external, api, source bool
-	var missing string
-	inspect := func(file, raw string, html bool) {
+	var missing []string
+	seen := make(map[string]bool)
+	inspect := func(file, raw string, asset bool) {
 		u, err := url.Parse(raw)
 		if err != nil {
 			return
@@ -38,9 +40,9 @@ func review(files map[string][]byte) []string {
 		if u.Scheme != "" || u.Path == "" {
 			return
 		}
-		name := strings.TrimPrefix(u.Path, "/")
+		name := strings.TrimPrefix(path.Clean(u.Path), "/")
 		if !strings.HasPrefix(u.Path, "/") {
-			name = path.Join(path.Dir(file), name)
+			name = strings.TrimPrefix(path.Join("/", path.Dir(file), u.Path), "/")
 		}
 		if _, found := files[name]; found {
 			return
@@ -49,7 +51,7 @@ func review(files map[string][]byte) []string {
 			api = true
 			return
 		}
-		if !html {
+		if !asset {
 			return
 		}
 		ext := strings.ToLower(path.Ext(name))
@@ -57,8 +59,9 @@ func review(files map[string][]byte) []string {
 		case ".tsx", ".jsx", ".ts", ".vue", ".svelte":
 			source = true
 		default:
-			if missing == "" && mediaTypes[ext] != "" {
-				missing = name
+			if len(missing) < 5 && !seen[name] && mediaTypes[ext] != "" {
+				seen[name] = true
+				missing = append(missing, fmt.Sprintf("Could not find %q, referenced by %q.", name, file))
 			}
 		}
 	}
@@ -84,12 +87,17 @@ func review(files map[string][]byte) []string {
 		}
 		data := files[name][:min(len(files[name]), remaining)]
 		remaining -= len(data)
-		if ext == ".html" || ext == ".htm" {
-			for _, m := range htmlAsset.FindAllSubmatchIndex(data, 1024) {
-				start := m[0]
-				if end := strings.IndexByte(string(data[m[1]:min(m[1]+512, len(data))]), '>'); end >= 0 &&
-					metadata.Match(data[start:m[1]+end]) {
-					continue
+		if ext == ".html" || ext == ".htm" || ext == ".css" {
+			pattern := htmlAsset
+			if ext == ".css" {
+				pattern = cssAsset
+			}
+			for _, m := range pattern.FindAllSubmatchIndex(data, 1024) {
+				if ext != ".css" {
+					if end := strings.IndexByte(string(data[m[1]:min(m[1]+512, len(data))]), '>'); end >= 0 &&
+						metadata.Match(data[m[0]:m[1]+end]) {
+						continue
+					}
 				}
 				for i := 2; i < len(m); i += 2 {
 					if m[i] >= 0 && m[i+1]-m[i] <= 2048 {
@@ -107,9 +115,7 @@ func review(files map[string][]byte) []string {
 	if source {
 		warnings = append(warnings, "This page references unbuilt source files. Build the site first, then open the output folder or ZIP.")
 	}
-	if missing != "" {
-		warnings = append(warnings, fmt.Sprintf("Could not find %q. Open a folder or ZIP containing both the page and its assets.", missing))
-	}
+	warnings = append(warnings, missing...)
 	if local {
 		warnings = append(warnings, "A request points to localhost. On a phone that means the phone itself. Use an address the phone can reach.")
 	}

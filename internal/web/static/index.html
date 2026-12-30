@@ -44,6 +44,7 @@
     <div class="actions">
       <button class="plain" id="helpButton" aria-label="Quick guide" aria-haspopup="dialog"><svg><use href="#help"/></svg><span>Quick guide</span></button>
       <button id="openFile" class="outline" aria-label="Open project" aria-haspopup="dialog" disabled><svg><use href="#upload"/></svg><span>Open<span class="wide"> project</span></span></button>
+      <button id="openExport" class="outline" aria-label="Export site" title="Export site" aria-haspopup="dialog" disabled><svg><use href="#download"/></svg><span>Export site</span></button>
       <input hidden id="file" type="file" accept=".html,.htm,.zip">
       <input hidden id="directory" type="file" webkitdirectory multiple>
     </div>
@@ -130,13 +131,17 @@
     <p class="caption">Up to 2,000 files and 64 MiB. For apps with a build step, choose the output folder.</p>
   </dialog>
   <dialog id="settings" aria-labelledby="settingsTitle">
-    <div class="line"><h2 id="settingsTitle">Project settings</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
+    <div class="line"><h2 id="settingsTitle">Project &amp; export</h2><button class="icon" data-dismiss aria-label="Close"><svg><use href="#close"/></svg></button></div>
     <h3 id="projectName"></h3>
-    <p id="metadata"></p>
+    <details id="manifest">
+      <summary><span id="metadata"></span> · View files</summary>
+      <ul id="files" tabindex="0" aria-label="Files in the site ZIP"></ul>
+    </details>
     <ul id="warnings" class="warning" hidden></ul>
     <label class="toggle"><input type="checkbox" id="spa"><span>Single-page app routing</span></label>
-    <p>Use this for apps with routes like <code>/about</code> that all open the same index.html.</p>
-    <a class="primary" id="export" href="/api/export" download><svg><use href="#download"/></svg>Download project ZIP</a>
+    <p id="routingHint">Use this for apps with routes like <code>/about</code> that all open the same index.html.</p>
+    <a class="primary" id="export" href="/api/export" download><svg><use href="#download"/></svg>Download site ZIP</a>
+    <p class="exportHint">Extract the ZIP and upload the folder containing <code>index.html</code> to your static host. Feedback and review links stay here.</p>
     <button class="outline" id="useSample">Switch to Weekend vote</button>
     <p id="settingsError" class="warning" role="alert" hidden></p>
   </dialog>

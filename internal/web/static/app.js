@@ -34,7 +34,7 @@ function confirmAction(title, message, action) {
 
 function controls() {
   const disabled = !state || busy || !byId("connection").hidden;
-  for (const id of ["project", "dropHint", "openFile", "refresh", "solo", "end", "spa", "useSample", "clear"]) {
+  for (const id of ["project", "dropHint", "openFile", "openExport", "refresh", "solo", "end", "spa", "useSample", "clear"]) {
     byId(id).disabled = disabled;
   }
   byId("start").disabled = disabled || !network.value;
@@ -101,18 +101,17 @@ function fit() {
   const space = byId("space");
   const device = byId("device");
   const scale = Math.min(1, (space.clientWidth - 8) / device.offsetWidth, (space.clientHeight - 8) / device.offsetHeight);
-  device.style.transform = "translate(-50%, -50%) scale(" + Math.max(0, scale) + ")";
-  if (marked) {
-    const bounds = frame.getBoundingClientRect();
-    const origin = space.getBoundingClientRect();
-    byId("pin").style.left = bounds.left - origin.left + marked.spot.x * scale + "px";
-    byId("pin").style.top = bounds.top - origin.top + marked.spot.y * scale + "px";
-  }
+  space.style.setProperty("--scale", Math.max(0, scale));
 }
 
 function showMark(note) {
   marked = note?.spot ? note : null;
-  byId("pin").hidden = byId("unpin").hidden = !marked;
+  const pin = byId("pin");
+  if (marked) {
+    pin.style.setProperty("--dx", marked.spot.x - marked.width / 2 + "px");
+    pin.style.setProperty("--dy", marked.spot.y - marked.height / 2 + "px");
+  }
+  pin.hidden = byId("unpin").hidden = !marked;
   byId("dropHint").hidden = !!marked;
   byId("unpin").querySelector("span").textContent = marked?.message || "";
   byId("unpin").setAttribute("aria-label", "Dismiss mark: " + (marked?.message || ""));
@@ -158,6 +157,34 @@ function reload() {
 frame.onload = () => { byId("loading").hidden = true; };
 byId("refresh").onclick = reload;
 
+function fileSize(bytes) {
+  return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MiB"
+    : bytes >= 1024 ? (bytes / 1024).toFixed(1) + " KiB" : bytes + " bytes";
+}
+
+byId("manifest").ontoggle = async () => {
+  if (!byId("manifest").open) return;
+  const list = byId("files");
+  const preview = state.preview;
+  list.textContent = "Loading files…";
+  try {
+    const response = await fetch("/api/files");
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (preview !== state.preview) return;
+    if (data.preview !== preview) throw Error();
+    list.replaceChildren(...data.files.map(file => {
+      const row = document.createElement("li");
+      const size = document.createElement("span");
+      size.textContent = fileSize(file.bytes);
+      row.append(file.name, size);
+      return row;
+    }));
+  } catch {
+    if (preview === state.preview) list.textContent = "Couldn't load the list. Reopen it to retry.";
+  }
+};
+
 function renderProject(project) {
   byId("name").textContent = project.name;
   byId("projectName").textContent = project.name;
@@ -165,9 +192,10 @@ function renderProject(project) {
   byId("sample").hidden = !project.sample;
   byId("useSample").hidden = project.sample;
   byId("spa").checked = project.spa;
-  const size = project.bytes >= 1048576 ? (project.bytes / 1048576).toFixed(1) + " MiB"
-    : project.bytes >= 1024 ? (project.bytes / 1024).toFixed(1) + " KiB" : project.bytes + " bytes";
-  byId("metadata").textContent = project.files + (project.files === 1 ? " file, " : " files, ") + size;
+  byId("routingHint").textContent = project.spa
+    ? "This setting is for previews. On your host, rewrite app routes like /about to /index.html so refresh works."
+    : "Use this for apps with routes like /about that all open the same index.html.";
+  byId("metadata").textContent = project.files + (project.files === 1 ? " file, " : " files, ") + fileSize(project.bytes);
   const warnings = project.warnings || [];
   byId("review").hidden = byId("warnings").hidden = !warnings.length;
   byId("warnings").replaceChildren(...warnings.map(warning => {
@@ -271,6 +299,8 @@ function render(next) {
   state = next;
   byId("connection").hidden = true;
   if (previous?.preview !== next.preview) {
+    byId("manifest").open = false;
+    byId("files").replaceChildren();
     byId("version").textContent = "PocketDeploy " + next.version;
     reload();
   }
@@ -294,7 +324,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
   });
 }
 byId("helpButton").onclick = () => byId("guide").showModal();
-byId("project").onclick = byId("review").onclick = () => {
+byId("project").onclick = byId("openExport").onclick = byId("review").onclick = () => {
   byId("settingsError").hidden = true;
   byId("settings").showModal();
 };

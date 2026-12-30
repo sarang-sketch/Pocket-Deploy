@@ -21,12 +21,13 @@ const help = `PocketDeploy — preview a site and get feedback from a phone.
 
 Usage:
   pocketdeploy [options] [folder | file.html | site.zip]
-  pocketdeploy check PATH
-  pocketdeploy pack -o site.zip PATH
+  pocketdeploy check [--strict] PATH
+  pocketdeploy pack [--strict] -o site.zip PATH
   pocketdeploy --version
 
 Run with no project to try Weekend vote. Sharing is off until you start it
 in the dashboard. Use a built website folder, not a source repository.
+Use --strict with check or pack to fail on project warnings.
 
 Options:`
 
@@ -41,18 +42,20 @@ func run(args []string) error {
 	if len(args) > 0 {
 		switch args[0] {
 		case "check":
-			if len(args) != 2 {
-				return errors.New("usage: pocketdeploy check PATH")
+			f := flag.NewFlagSet("check", flag.ContinueOnError)
+			strict := f.Bool("strict", false, "Fail if the site has warnings")
+			if err := f.Parse(args[1:]); err != nil {
+				return err
 			}
-			p, err := bundle.FromPath(args[1])
+			if f.NArg() != 1 {
+				return errors.New("usage: pocketdeploy check [--strict] PATH")
+			}
+			p, err := bundle.FromPath(f.Arg(0))
 			if err != nil {
 				return err
 			}
 			fmt.Printf("%s: %s, %s\n", p.Name, count(int64(len(p.Files)), "file"), count(p.Size, "byte"))
-			for _, warning := range p.Warnings {
-				fmt.Println("Warning:", warning)
-			}
-			return nil
+			return reportWarnings(p, *strict)
 		case "pack":
 			return pack(args[1:])
 		}
@@ -133,17 +136,31 @@ func openBrowser(url string) error {
 	return nil
 }
 
+func reportWarnings(p *bundle.Project, strict bool) error {
+	for _, warning := range p.Warnings {
+		fmt.Fprintln(os.Stderr, "Warning:", warning)
+	}
+	if strict && len(p.Warnings) > 0 {
+		return errors.New("strict check failed; review the warnings above")
+	}
+	return nil
+}
+
 func pack(args []string) error {
 	f := flag.NewFlagSet("pack", flag.ContinueOnError)
 	output := f.String("o", "", "New output ZIP path")
+	strict := f.Bool("strict", false, "Do not write a ZIP if the site has warnings")
 	if err := f.Parse(args); err != nil {
 		return err
 	}
 	if *output == "" || f.NArg() != 1 {
-		return errors.New("usage: pocketdeploy pack -o site.zip PATH")
+		return errors.New("usage: pocketdeploy pack [--strict] -o site.zip PATH")
 	}
 	p, err := bundle.FromPath(f.Arg(0))
 	if err != nil {
+		return err
+	}
+	if err := reportWarnings(p, *strict); err != nil {
 		return err
 	}
 	file, err := os.OpenFile(*output, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)

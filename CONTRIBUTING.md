@@ -33,6 +33,22 @@ go test ./...
 go build .
 ```
 
+For the automated browser check, build as above and install Node.js 24.
+From the repository root:
+
+```sh
+cd tests/browser
+npm ci
+npx playwright install chromium
+npm test
+```
+
+On Linux, use `npx playwright install --with-deps chromium` if browser
+dependencies are missing. This runs the real executable, imports a folder,
+sends a marked draft after rotating the view, downloads feedback and checks
+that exporting and reopening the site gives the original files. It only
+uses loopback. Node and Chromium are test tools, not app dependencies.
+
 For interface changes, try the affected flow with a keyboard and at a narrow
 phone width. Use **Try a review on this computer** to test feedback without
 a network. Mark a spot, close the draft, resize the reviewer window, then
@@ -52,10 +68,13 @@ root (use `python3` if needed):
 
 ```sh
 python scripts/release.py v0.1.0
+python scripts/verify_release.py v0.1.0
 ```
 
 This builds six archives in `dist/` (Windows, macOS and Linux for amd64 and
 arm64) and writes `SHA256SUMS.txt`. It does not create a tag or upload files.
 Extract your platform's archive into an empty folder, follow `START-HERE.txt`
 and check that `pocketdeploy --version` reports the version you supplied.
-The GitHub release workflow runs only on a pushed tag like `v0.1.0`.
+The verifier checks all six archives and runs the executable for your platform.
+See [Publish PocketDeploy](docs/publish.md) for the manual draft workflow
+and automatic tag releases.

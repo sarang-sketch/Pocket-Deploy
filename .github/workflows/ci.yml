@@ -5,12 +5,13 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -31,9 +32,23 @@ jobs:
       - name: Check module files
         if: runner.os == 'Linux'
         run: go mod tidy -diff
+      - run: go mod verify
       - run: go vet ./...
       - run: go test ./...
       - name: Detect data races
         if: runner.os == 'Linux'
         run: go test -race ./...
       - run: go build -trimpath .
+      - name: Set up Node for browser tests
+        if: runner.os == 'Linux'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test the full review and export flow
+        if: runner.os == 'Linux'
+        working-directory: tests/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test

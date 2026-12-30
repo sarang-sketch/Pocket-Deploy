@@ -3,6 +3,7 @@
 /pocketdeploy.exe
 /bin/
 /dist/
+/tests/browser/node_modules/
 # Original downloadable prototype, preserved locally in source form under examples/quote.
 /PocketDeploy-demo.zip
 *.test

@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -53,6 +54,7 @@ func (s *Server) dashboard() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /", http.FileServerFS(embedded("static")))
 	mux.HandleFunc("GET /api/state", s.state)
+	mux.HandleFunc("GET /api/files", s.files)
 	mux.HandleFunc("GET /api/export", s.export)
 	mux.HandleFunc("GET /api/qr.png", s.qr)
 	mux.HandleFunc("POST /api/{action}", func(w http.ResponseWriter, r *http.Request) {
@@ -91,6 +93,23 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Unlock()
 	jsonReply(w, http.StatusOK, data)
+}
+
+// Only send the manifest when requested, not on every dashboard poll.
+func (s *Server) files(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	p, preview := s.project, s.local.url+"/"
+	s.mu.Unlock()
+	type entry struct {
+		Name  string `json:"name"`
+		Bytes int    `json:"bytes"`
+	}
+	files := make([]entry, 0, len(p.Files))
+	for name, data := range p.Files {
+		files = append(files, entry{name, len(data)})
+	}
+	sort.Slice(files, func(i, j int) bool { return files[i].Name < files[j].Name })
+	jsonReply(w, http.StatusOK, map[string]any{"preview": preview, "files": files})
 }
 
 func (s *Server) export(w http.ResponseWriter, r *http.Request) {

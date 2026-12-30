@@ -94,6 +94,7 @@ header {
 }
 .actions { flex: none; margin-left: auto; gap: 10px; }
 .plain { color: var(--sub); }
+#openExport { color: var(--blue); }
 #connection, noscript { padding: 8px 20px; text-align: center; font-weight: 550; color: #773d00; background: #fff0d2; }
 
 /* Only the iframe is scaled. Its CSS viewport keeps the selected dimensions. */
@@ -130,12 +131,12 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr clamp(3
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.space { width: 100%; position: relative; }
+.space { width: 100%; position: relative; --scale: 1; }
 .device {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) scale(var(--scale));
   transform-origin: center;
   box-sizing: content-box;
   background: white;
@@ -169,6 +170,9 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr clamp(3
 #dropHint:hover { background-color: white; color: var(--blue); }
 #pin {
   position: absolute;
+  /* Share the device's center and scale, but keep the ring a fixed size. */
+  left: calc(50% + var(--dx) * var(--scale));
+  top: calc(50% + var(--dy) * var(--scale));
   transform: translate(-50%, -50%);
   width: 26px;
   height: 26px;
@@ -291,6 +295,20 @@ dialog p, .warning { font-size: 14px; }
 dialog .icon { margin-right: -6px; }
 dialog .primary { margin-top: 22px; }
 #useSample { width: 100%; margin-top: 10px; }
+#manifest { margin-top: 4px; font-size: 14px; }
+#manifest summary { cursor: pointer; color: var(--blue); font-weight: 600; padding-block: 5px; }
+#files {
+  font-size: 13px;
+  max-height: min(28vh, 215px);
+  overflow: auto;
+  padding: 4px 12px;
+  background: var(--paper);
+  border-radius: 8px;
+}
+#files li { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; padding: 7px 0; }
+#files li + li { border-top: 1px solid var(--border); }
+#files span { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.exportHint { margin: 12px 0; font-size: 13px; }
 #importer .line + p { margin: 10px 0 18px; }
 #importer .outline {
   width: 100%;
@@ -393,6 +411,8 @@ form .primary { margin: 0; width: auto; min-height: 42px; font-size: 15px; }
   .inbox { padding-block: 22px; }
 }
 @media (max-width: 940px) {
+  #openExport span { display: none; }
+  #openExport { padding: 0; width: 40px; }
   .plain span { display: none; }
   .plain { padding: 0 8px; }
 }

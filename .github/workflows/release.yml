@@ -3,40 +3,52 @@ name: Release
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'New version for an unpublished draft, e.g. v0.1.0'
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
   publish:
+    needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.x'
-      - run: go mod verify
-      - run: go vet ./...
-      - run: go test -race ./...
       - name: Build portable archives
-        run: python3 scripts/release.py "$GITHUB_REF_NAME"
+        run: python3 scripts/release.py "$VERSION"
       - name: Verify downloads
-        working-directory: dist
-        run: |
-          sha256sum --check SHA256SUMS.txt
-          mkdir smoke
-          tar -xzf pocketdeploy-linux-amd64.tar.gz -C smoke
-          test -s smoke/START-HERE.txt
-          test "$(smoke/pocketdeploy --version)" = "PocketDeploy $GITHUB_REF_NAME"
-      - name: Publish downloads and release notes
+        run: python3 scripts/verify_release.py "$VERSION"
+      - name: Create release with verified downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.tar.gz dist/SHA256SUMS.txt \
-            --verify-tag --generate-notes --title "PocketDeploy $GITHUB_REF_NAME" \
-            --notes "Choose **arm64** for Apple silicon or Windows on ARM. For Intel and AMD, choose **amd64**. Extract the archive and run pocketdeploy. No runtime or account required."
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+              echo "Tag $VERSION already exists. Use a new version for a draft."
+              exit 1
+            fi
+            flags=(--draft --target "$GITHUB_SHA")
+          else
+            flags=(--verify-tag)
+          fi
+          gh release create "$VERSION" dist/pocketdeploy-*.zip dist/pocketdeploy-*.tar.gz dist/SHA256SUMS.txt \
+            "${flags[@]}" --title "PocketDeploy $VERSION" --notes-file docs/release-notes.md

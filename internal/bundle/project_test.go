@@ -138,6 +138,30 @@ func TestLimits(t *testing.T) {
 	}
 }
 
+func TestReviewStylesheetAssets(t *testing.T) {
+	files := fstest.MapFS{
+		"index.html": {Data: []byte(`<link rel="stylesheet" href="css/main.css">`)},
+		"css/main.css": {Data: []byte(`@import "./missing.css";
+			body { background: url('../img/sun%20rise.png?v=1'); mask: url(#clip); }
+			.a { background: url(/icons/flag.svg); }
+			.b { background: url('/icons/flag.svg'); }
+			@font-face { src: url(../font.woff2); }`)},
+		"img/sun rise.png": {Data: []byte("example")},
+	}
+	p, err := FromFS("site", files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Warnings) != 3 {
+		t.Fatalf("expected three distinct missing paths: %v", p.Warnings)
+	}
+	for i, name := range []string{"css/missing.css", "icons/flag.svg", "font.woff2"} {
+		if !strings.Contains(p.Warnings[i], name) || !strings.Contains(p.Warnings[i], "css/main.css") {
+			t.Errorf("warning should identify %q and referring stylesheet: %s", name, p.Warnings[i])
+		}
+	}
+}
+
 func TestReviewResources(t *testing.T) {
 	selfContained := []byte(`<a href="https://example.org">Visit</a>
 		<svg xmlns="http://www.w3.org/2000/svg"></svg><img src="data:image/png;base64,AAM=">

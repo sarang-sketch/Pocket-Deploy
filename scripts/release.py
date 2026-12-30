@@ -43,6 +43,13 @@ choose Mark a spot, tap Forest hike, then choose Send note.
 Return to the dashboard and click the dimensions under your note to see
 the mark. Choose Stop sharing or End local review to retire the link.
 
+To publish your site:
+1. Choose Export site, check View files and review any warnings.
+2. Choose Download site ZIP and extract it into an empty folder.
+3. Upload the folder containing index.html to a static host. If you use
+   single-page app routing, configure the host to serve index.html for
+   app routes. PocketDeploy and your review notes stay on this computer.
+
 Save any notes you need before changing projects or quitting.
 Press Ctrl+C in the terminal to quit. Closing the browser tab alone
 doesn't stop PocketDeploy.
