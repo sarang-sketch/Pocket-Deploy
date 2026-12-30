@@ -2257,6 +2257,11 @@ function render(next) {
   }
   if (byId("runtimeDialog").open) renderRuntimeDialog();
   if (JSON.stringify(previous?.networks) !== JSON.stringify(next.networks)) renderNetwork(next.networks || []);
+  if (Boolean(previous?.sharing) !== Boolean(next.sharing)) {
+    // Leave room inside the two-second inbox target for delivery and rendering.
+    clearInterval(pollTimer);
+    pollTimer = setInterval(poll, next.sharing ? 1000 : 2000);
+  }
   if (!previous || previous.sharing?.url !== next.sharing?.url) renderShare(next.sharing);
   if (next.sharing) byId("visitors").textContent = next.sharing.visitors + " viewing";
   if (previous?.revision !== next.revision ||
@@ -2778,5 +2783,5 @@ byId("clear").onclick = async () => {
 };
 
 syncHtmlExportLink();
+let pollTimer = setInterval(poll, 2000);
 poll();
-setInterval(poll, 2000);

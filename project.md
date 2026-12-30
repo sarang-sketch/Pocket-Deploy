@@ -723,8 +723,9 @@ and the old project. Refresh the state and ask the host to choose again.
 Use the mutation lock to serialize host changes. Never hold the state lock
 while uploading a folder, serving a site response or writing a ZIP.
 
-**Timing and bounds.** The host polls every 2 seconds and cancels outstanding
-polls before a mutation. A visible guest checks in every 6 seconds. The
+**Timing and bounds.** The host polls every second during a local or shared
+review and every 2 seconds otherwise. It cancels outstanding polls before
+a mutation. A visible guest checks in every 6 seconds. The
 visitor number counts recent browsers (under 20 seconds), not individual
 people. The server caps an inbox at 200 notes, each up to 1,000 Unicode
 code points, and rate-limits a guest to one note per second. Dimensions

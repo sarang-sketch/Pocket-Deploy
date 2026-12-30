@@ -267,7 +267,7 @@ async function testGuestCompareAndPacket(browser, fixtures) {
     assert(diagBodyText.includes("404 /missing-probe.png"), `Missing probe path in host diagnostics: ${diagBodyText}`);
     assert(!diagBodyText.includes("secret=token999"), "Host diagnostics leaked query string");
 
-    // Verify <details> stays open across at least 3s (surviving 2s poll).
+    // Verify <details> stays open across several active review polls.
     await host.waitForTimeout(3200);
     assert.equal(await diagDetails.evaluate(el => el.open), true, "Open diagnostics <details> collapsed on poll");
 
