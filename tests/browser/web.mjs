@@ -58,7 +58,7 @@ try {
   await page.click("#desktop");
   const urls = await page.locator("#platforms a").evaluateAll(items => items.map(el => el.href));
   assert.equal(new Set(urls).size,6);
-  assert(urls.every(url => url.startsWith("https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/")));
+  assert(urls.every(url => url.startsWith("https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/")));
   await page.keyboard.press("Escape");
   const html = '<button onclick="this.textContent=123">Café + #1 ☀</button>';
   await page.click("#open");

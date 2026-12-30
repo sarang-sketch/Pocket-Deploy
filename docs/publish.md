@@ -1,6 +1,7 @@
 # Publish PocketDeploy on GitHub
 
-This guide is for maintainers distributing the desktop app. If you want to
+This guide is for maintainers distributing the [desktop app](https://github.com/sarang-sketch/Pocket-Deploy/releases)
+and [browser edition](#update-the-browser-edition). If you want to
 put a website online, [deploy your exported site instead](deploy-site.md).
 
 ## First release
@@ -62,3 +63,40 @@ with an unused version. As an alternative, pushing a tag such as `v0.4.1`
 **publishes automatically** after checks pass. Use only one route per version.
 If a draft already exists, edit it in Releases or delete that draft before
 trying the same version again. Do not move an existing published tag.
+
+### Check the public assets
+
+Use a checkout with matching examples and licenses. Download all six official archives and
+`SHA256SUMS.txt` into a new folder. From the repository root, run
+`python scripts/verify_release.py v0.4.0 path/to/downloads` (use the matching
+version). This checks the published bytes, file lists, examples and platform
+headers, then runs the native executable. Only use trusted release builds.
+Omitting the folder checks local `dist/` instead.
+
+## Update the browser edition
+
+The [live site](https://sarang-sketch.github.io/Pocket-Deploy/) is served
+from the root of the `gh-pages` branch. A push to `main` alone does not
+change it. After testing a source commit with `node tests/browser/web.mjs`,
+build into a **new** folder outside your checkout:
+
+```sh
+python scripts/build_web.py ../pocketdeploy-pages
+git -C ../pocketdeploy-pages init -b gh-pages
+git -C ../pocketdeploy-pages remote add origin https://github.com/sarang-sketch/Pocket-Deploy.git
+git -C ../pocketdeploy-pages fetch origin gh-pages
+git -C ../pocketdeploy-pages reset --mixed origin/gh-pages
+git -C ../pocketdeploy-pages add -A
+git -C ../pocketdeploy-pages diff --cached --stat
+```
+
+Check the staged changes. The site should contain only the browser app,
+agent guide, sample builds, branding, font and licenses. Commit with a message
+identifying the source revision, then push from that folder with
+`git push origin gh-pages`. If the branch has advanced, review the remote
+changes before rebuilding. Do not force-push.
+
+After [Pages finishes](https://github.com/sarang-sketch/Pocket-Deploy/actions),
+run `node tests/browser/web.mjs --live` from the source checkout. Check that
+[the agent guide](https://sarang-sketch.github.io/Pocket-Deploy/llms.txt) and
+its six release links match the current product.

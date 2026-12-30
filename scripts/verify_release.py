@@ -114,18 +114,18 @@ def smoke_test(archive_path, binary, version):
                     "Demo update must only change the hiking distance")
 
 
-def main(version):
+def main(version, directory=OUT):
     machine = platform.machine().lower()
     arch = {"x86_64": "amd64", "amd64": "amd64", "arm64": "arm64", "aarch64": "arm64"}.get(machine)
     system = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}.get(platform.system())
     require(arch and system, "Run on a supported platform to test its executable")
-    manifest = (OUT / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
+    manifest = (directory / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines()
     require(len(manifest) == 6, "Expected six checksums")
     for target in ("windows", "macos", "linux"):
         binary = "pocketdeploy.exe" if target == "windows" else "pocketdeploy"
         extension = "zip" if target == "windows" else "tar.gz"
         for cpu in ("amd64", "arm64"):
-            path = OUT / f"pocketdeploy-{target}-{cpu}.{extension}"
+            path = directory / f"pocketdeploy-{target}-{cpu}.{extension}"
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             require(f"{digest}  {path.name}" in manifest, f"Checksum mismatch: {path}")
             files = contents(path, binary)
@@ -146,6 +146,6 @@ def main(version):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python scripts/verify_release.py vMAJOR.MINOR.PATCH")
-    main(sys.argv[1])
+    if len(sys.argv) not in (2, 3):
+        raise SystemExit("Usage: python scripts/verify_release.py vMAJOR.MINOR.PATCH [DIRECTORY]")
+    main(sys.argv[1], Path(sys.argv[2]).resolve() if len(sys.argv) == 3 else OUT)

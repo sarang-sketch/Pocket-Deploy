@@ -3,7 +3,6 @@
 const byId = id => document.getElementById(id);
 const preview = document.querySelector("iframe");
 const base = location.href.split(/[?#]/)[0];
-const repo = "https://github.com/sarang-sketch/Pocket-Deploy";
 const maxLink = 16000;
 const maxSource = 512000;
 let source = "";
@@ -227,7 +226,7 @@ byId("copy").onclick = () => {
   share("Copy for your agent", "Check this text before pasting it into your agent. Custom HTML is excluded.", details.join("\n"));
 };
 
-const release = repo + "/releases/latest/download/";
+const release = "https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/";
 for (const [os,label] of [["windows","Windows"],["macos","macOS"],["linux","Linux"]]) {
   for (const arch of ["amd64","arm64"]) {
     const file = "pocketdeploy-" + os + "-" + arch + (os === "windows" ? ".zip" : ".tar.gz");

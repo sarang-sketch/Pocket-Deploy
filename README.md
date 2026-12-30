@@ -1,6 +1,6 @@
 # PocketDeploy
 
-**[Try it in your browser](https://sarang-sketch.github.io/Pocket-Deploy/)** · [Download desktop](#get-pocketdeploy) · [Link for coding agents](https://sarang-sketch.github.io/Pocket-Deploy/llms.txt) · [Contribute](contribution.md)
+**[Try it in your browser](https://sarang-sketch.github.io/Pocket-Deploy/)** · [Download desktop](#get-pocketdeploy) · [Link for coding agents](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/main/web/llms.txt) · [Contribute](contribution.md)
 
 **Scan a QR code, mark a problem on your phone, and check the fix side by side.**
 
@@ -20,7 +20,7 @@ Open [Weekend vote](https://sarang-sketch.github.io/Pocket-Deploy/), select
 
 Give Codex, Claude or another coding agent this prompt:
 
-> Read https://sarang-sketch.github.io/Pocket-Deploy/llms.txt and give me a
+> Read https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/main/web/llms.txt and give me a
 > clickable preview URL for a small, self-contained HTML page with a working
 > counter. I want to open it in my browser without installing anything.
 
@@ -79,16 +79,18 @@ locking, secret redaction, and security invariants.
 
 ## Get PocketDeploy
 
-**[Latest release](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest)** · [SHA-256 checksums](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/SHA256SUMS.txt) · [Verify your download](docs/publish.md#verify-a-download)
+**[v0.4.0 desktop preview](https://github.com/sarang-sketch/Pocket-Deploy/tree/downloads-v0.4.0)** · [Matching checksums](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/SHA256SUMS.txt) · [Verify your download](docs/publish.md#verify-a-download) · [Release history](https://github.com/sarang-sketch/Pocket-Deploy/releases)
 
 Choose your processor below, extract the archive and open **START-HERE.txt**.
+These verified downloads are built from the [v0.4.0 tag](https://github.com/sarang-sketch/Pocket-Deploy/tree/v0.4.0).
+Use the checksum file from the same location as the archive.
 **Code → Download ZIP** contains the source.
 
 | Computer | Intel or AMD | ARM64 | After extracting |
 | --- | --- | --- | --- |
-| Windows | [x64 ZIP](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-amd64.zip) | [ARM64 ZIP](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-arm64.zip) | Double-click `pocketdeploy.exe` |
-| macOS | [Intel](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-amd64.tar.gz) | [Apple silicon](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-arm64.tar.gz) | Run `./pocketdeploy` in Terminal |
-| Linux | [x64](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-amd64.tar.gz) | [ARM64](https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-arm64.tar.gz) | Run `./pocketdeploy` in a terminal |
+| Windows | [x64 ZIP](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-windows-amd64.zip) | [ARM64 ZIP](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-windows-arm64.zip) | Double-click `pocketdeploy.exe` |
+| macOS | [Intel](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-macos-amd64.tar.gz) | [Apple silicon](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-macos-arm64.tar.gz) | Run `./pocketdeploy` in Terminal |
+| Linux | [x64](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-linux-amd64.tar.gz) | [ARM64](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-linux-arm64.tar.gz) | Run `./pocketdeploy` in a terminal |
 
 **From source:** With Go 1.26 or newer, run `go run .` from the repository
 root. To build all six archives in `dist/`, see the
