@@ -69,7 +69,9 @@ from the repository root with an empty target directory, then
 `python -m http.server 8000 --bind 127.0.0.1 --directory dist/web`.
 Open http://127.0.0.1:8000/. Rebuild into an empty directory after edits.
 Run `node tests/browser/web.mjs` for local coverage or add `--live` to
-check the deployed site.
+check GitHub Pages. Use `node tests/browser/web.mjs --mirror` to verify
+the pinned browser build linked in the README, including a first-time
+recipient opening a shared HTML link.
 
 For a packaged build, use `npm test -- <path-to-extracted-executable>`.
 Run `node recheck.mjs --capacity` separately for 1, 5 and 10 local reviewers

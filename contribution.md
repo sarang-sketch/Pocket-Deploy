@@ -1,6 +1,6 @@
 # Contribute to PocketDeploy
 
-[Try the browser app](https://sarang-sketch.github.io/Pocket-Deploy/) · [Open an issue](https://github.com/sarang-sketch/Pocket-Deploy/issues/new/choose) · [Build and test](CONTRIBUTING.md)
+[Try the browser app](https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/) · [Open an issue](https://github.com/sarang-sketch/Pocket-Deploy/issues/new/choose) · [Build and test](CONTRIBUTING.md)
 
 You can help without writing code. Try Weekend vote on a phone, switch from
 Before to After, mark a spot, and copy your note. Tell us which step was

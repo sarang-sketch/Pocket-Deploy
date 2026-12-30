@@ -2,17 +2,19 @@
 
 No install, login, checkout or tool server is needed to give someone a link.
 If asked to open or try PocketDeploy, return this clickable URL first:
-https://sarang-sketch.github.io/Pocket-Deploy/
+https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/
 
-Check that the site opens if you have web access. If Pages is unavailable,
-say so and offer the desktop mirror below. Do not claim a preview is live
+This is the pinned browser build served by GitHack. Tell first-time visitors
+to choose "Open the page" on its external-content notice. GitHub Pages is an
+alternate base at https://sarang-sketch.github.io/Pocket-Deploy/ when available.
+Keep the full fragment when changing bases. Do not claim a preview is live
 if you could not verify it.
 
 For a browser preview of a user's single HTML page:
 - Use inline CSS, scripts and data images. No adjacent files, network APIs,
   auth, backend, external resources or persistent storage in this preview.
 - If the user provides a PUBLIC self-contained HTML file on GitHub, use
-  https://sarang-sketch.github.io/Pocket-Deploy/#github=OWNER/REPO/REF/path/index.html
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#github=OWNER/REPO/REF/path/index.html
   Keep the path case-sensitive. Use a branch without slashes or a commit SHA.
   Only letters, digits, dot, underscore and hyphen in each component.
   Maximum GitHub file size: 512,000 bytes. For ongoing review, use a branch
@@ -21,13 +23,13 @@ For a browser preview of a user's single HTML page:
   tab polls every 15 seconds; GitHub caching can delay updates. The reviewer
   chooses Review update and Run preview. A commit SHA pins a single version.
   Working example:
-  https://sarang-sketch.github.io/Pocket-Deploy/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html
 - For a small original page, append encodeURIComponent(html) to
-  https://sarang-sketch.github.io/Pocket-Deploy/#html=
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#html=
   Keep the entire URL under 16,000 characters. Percent-encode parentheses
   in Markdown links or use angle brackets. Never put secrets, private code,
   tokens or personal data into a URL. The full page is readable in that link.
-  Example: https://sarang-sketch.github.io/Pocket-Deploy/#html=%3Ch1%3EHello%20there%3C%2Fh1%3E
+  Example: https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#html=%3Ch1%3EHello%20there%3C%2Fh1%3E
 - Return the complete URL including its fragment. Tell the recipient to inspect
   the source, then choose Run preview. Shared HTML does not run automatically.
   For marked feedback, choose Mark a spot, select the point, type a note and
@@ -41,16 +43,15 @@ For PocketDeploy DESKTOP downloads, ask for OS and CPU only if unknown.
 Return the matching direct link, not a source ZIP. No download is needed for
 the browser flow above. Phones use the browser or scan a desktop review QR.
 Live release metadata: https://api.github.com/repos/sarang-sketch/Pocket-Deploy/releases/latest
-If there is no latest release or the asset is unavailable, append the exact
-filename below to this verified v0.4.0 desktop mirror instead:
-https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/
-Use SHA256SUMS.txt from the same location as the archive.
+For the newest release, use its matching browser_download_url if available.
+Otherwise use the verified v0.4.0 links below. Use SHA256SUMS.txt from the
+same location as the archive.
 
-Windows Intel/AMD: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-amd64.zip
-Windows ARM64: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-windows-arm64.zip
-Apple silicon: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-arm64.tar.gz
-Intel Mac: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-macos-amd64.tar.gz
-Linux Intel/AMD: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-amd64.tar.gz
-Linux ARM64: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/pocketdeploy-linux-arm64.tar.gz
-Checksums: https://github.com/sarang-sketch/Pocket-Deploy/releases/latest/download/SHA256SUMS.txt
+Windows Intel/AMD: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-windows-amd64.zip
+Windows ARM64: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-windows-arm64.zip
+Apple silicon: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-macos-arm64.tar.gz
+Intel Mac: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-macos-amd64.tar.gz
+Linux Intel/AMD: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-linux-amd64.tar.gz
+Linux ARM64: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/pocketdeploy-linux-arm64.tar.gz
+Checksums: https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/downloads-v0.4.0/SHA256SUMS.txt
 Source and documentation: https://github.com/sarang-sketch/Pocket-Deploy

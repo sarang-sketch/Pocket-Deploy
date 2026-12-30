@@ -8,8 +8,11 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const live = process.argv.includes("--live");
-const base = "https://sarang-sketch.github.io/Pocket-Deploy/";
+const mirror = process.argv.includes("--mirror");
+const live = process.argv.includes("--live") || mirror;
+const base = mirror
+  ? "https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/"
+  : "https://sarang-sketch.github.io/Pocket-Deploy/";
 const folder = await mkdtemp(join(tmpdir(), "pd-web-"));
 const browser = await chromium.launch();
 try {
@@ -36,7 +39,13 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   context.setDefaultTimeout(10000);
   const frame = page.frameLocator("iframe");
-  await page.goto(base);
+  async function openPreview(tab, url) {
+    await tab.goto(url);
+    if (mirror && (await tab.title()) === "External Content Notice | rawgit.hack") {
+      await tab.getByRole("button", {name:"Open the page", exact:true}).click();
+    }
+  }
+  await openPreview(page,base);
   await frame.getByText("Follow the waterfall trail").waitFor();
   for (const width of [320, 390, 768, 920, 1280]) {
     await page.setViewportSize({width,height:820});
@@ -69,8 +78,9 @@ try {
   await page.click("#link");
   const url = await page.inputValue("#output");
   assert.equal(url,base + "#html=" + encodeURIComponent(html));
-  const recipient = await context.newPage();
-  await recipient.goto(url);
+  const recipient = mirror ? await browser.newPage() : await context.newPage();
+  recipient.setDefaultTimeout(15000);
+  await openPreview(recipient,url);
   await recipient.locator("#editor[open]").waitFor();
   assert.equal(await recipient.inputValue("#code"),html);
   assert.equal(await recipient.locator("iframe").getAttribute("srcdoc"),null);
@@ -81,7 +91,7 @@ try {
   assert(!(await recipient.inputValue("#output")).includes("Café"));
   const remote = await context.newPage();
   const githubURL = base + "#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html";
-  await remote.goto(githubURL);
+  await openPreview(remote,githubURL);
   await remote.waitForFunction(()=>document.querySelector("#code").value.includes("SPDX-License-Identifier"));
   await remote.click("#run");
   await remote.frameLocator("iframe").locator("h1:visible").first().waitFor();

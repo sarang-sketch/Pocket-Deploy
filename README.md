@@ -1,6 +1,6 @@
 # PocketDeploy
 
-**[Try it in your browser](https://sarang-sketch.github.io/Pocket-Deploy/)** · [Download desktop](#get-pocketdeploy) · [Link for coding agents](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/main/web/llms.txt) · [Contribute](contribution.md)
+**[Try it in your browser](https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/)** · [Download desktop](#get-pocketdeploy) · [Link for coding agents](https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/main/web/llms.txt) · [Contribute](contribution.md)
 
 **Scan a QR code, mark a problem on your phone, and check the fix side by side.**
 
@@ -13,10 +13,12 @@ No account, public URL, or phone app required for local workflows. MIT licensed.
 
 ## Try it without installing anything
 
-Open [Weekend vote](https://sarang-sketch.github.io/Pocket-Deploy/), select
+Open [Weekend vote](https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/). This mirror serves the
+[published build](https://github.com/sarang-sketch/Pocket-Deploy/tree/85fb8136483d973d256728ac6289f9c40fe7d10d)
+through GitHack. On the first visit, choose **Open the page**. Then select
 **Mark a spot**, tap Forest hike and type “How long is this hike?” Choose
 **Copy for agent** to review the note and coordinates. Switch to
-[After](https://sarang-sketch.github.io/Pocket-Deploy/#after) to see the distance.
+[After](https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#after) to see the distance.
 
 Give Codex, Claude or another coding agent this prompt:
 
@@ -24,7 +26,7 @@ Give Codex, Claude or another coding agent this prompt:
 > clickable preview URL for a small, self-contained HTML page with a working
 > counter. I want to open it in my browser without installing anything.
 
-The browser edition also accepts [a public GitHub HTML file](https://sarang-sketch.github.io/Pocket-Deploy/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html).
+The browser edition also accepts [a public GitHub HTML file](https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html).
 Inspect the source and choose **Run preview**. Select **Watch GitHub file**
 to check the branch every 15 seconds while the tab is visible. When an agent
 pushes a change, choose **Review update**. GitHub caching can delay updates.
