@@ -87,6 +87,13 @@
           <div class="warning" id="noNetwork" hidden>Connect this computer to Wi-Fi or a local network. PocketDeploy will check again automatically.</div>
           <button class="primary" id="start" disabled><svg><use href="#scan"/></svg>Start sharing</button>
           <p class="caption"><svg><use href="#lock"/></svg>Only people on this network with the link can join.</p>
+          <button id="solo" class="textButton" disabled>Try a review on this computer</button>
+        </div>
+        <div id="soloPanel" hidden>
+          <div class="localStatus"><svg><use href="#lock"/></svg>This computer only</div>
+          <h1>Try sending a note</h1>
+          <p>Open the reviewer tab, choose <strong>Send feedback</strong> and mark a spot. Come back here to see your note.</p>
+          <a id="reviewer" class="primary" target="_blank" rel="noopener noreferrer">Open reviewer tab<svg><use href="#outside"/></svg></a>
         </div>
         <div id="live" hidden>
           <div class="line"><span class="status">Sharing locally</span><span id="visitors"></span></div>
@@ -97,9 +104,9 @@
             <input id="url" aria-label="Share link" readonly spellcheck="false">
             <button id="copyLink"><svg><use href="#copy"/></svg><span>Copy</span></button>
           </div>
-          <button class="outline" id="end"><svg><use href="#stop"/></svg>Stop sharing</button>
-          <p class="caption">Keep PocketDeploy running while people join.</p>
         </div>
+        <button class="outline" id="end" hidden><svg><use href="#stop"/></svg><span>Stop sharing</span></button>
+        <p class="caption" id="keepOpen" hidden>Keep PocketDeploy running while people join.</p>
         <button class="warning" id="review" aria-haspopup="dialog" hidden><svg><use href="#alert"/></svg><span>Review project warnings</span></button>
       </section>
       <section class="inbox" aria-labelledby="inboxTitle">
@@ -139,6 +146,8 @@
     <p>Use the sample, open a standalone HTML file or choose a built website folder or ZIP (up to 64 MiB). Include index.html and its assets. Only open projects you trust.</p>
     <h3>Open it on a phone</h3>
     <p>Choose the network your phone uses and start sharing. Scan the QR code or send the link. Anyone with the link on that network can open your project. Use a trusted network.</p>
+    <h3>Review on one computer</h3>
+    <p>Choose <strong>Try a review on this computer</strong>, then <strong>Open reviewer tab</strong>. Send feedback there and return to this tab to see it. End the local review before sharing on Wi-Fi.</p>
     <h3>Collect feedback</h3>
     <p>Guests can mark a spot when they send a note. Select the dimensions under a note to see that size and position. The page and scroll position may differ. Save feedback as Markdown before changing projects or quitting.</p>
     <h3>Can’t connect?</h3>

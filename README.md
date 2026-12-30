@@ -11,11 +11,11 @@ Reviewers use their browser. No account, public URL or phone app required.
 
 ![PocketDeploy dashboard with the Weekend vote preview, phone sharing controls and feedback inbox](docs/dashboard.png)
 
-## Try it with a phone
+## Get PocketDeploy
 
-**From an archive:** Choose the package for your computer. Local release
-builds put these files in `dist/`. For `<arch>`, look for `amd64` on Intel or
-AMD computers and `arm64` on Apple silicon or an ARM PC.
+**From a release:** On GitHub, look under **Releases → Assets** for the
+archive for your computer. **Code → Download ZIP** contains the source.
+Choose `amd64` for Intel or AMD and `arm64` for Apple silicon or an ARM PC.
 
 | Computer | Archive | After extracting |
 | --- | --- | --- |
@@ -24,22 +24,31 @@ AMD computers and `arm64` on Apple silicon or an ARM PC.
 | Linux | `pocketdeploy-linux-<arch>.tar.gz` | Run `./pocketdeploy` in a terminal |
 
 **From source:** With Go 1.26 or newer, run `go run .` from the repository
-root. Either way, keep the terminal open while you review.
+root. To build all six archives in `dist/`, see the [release guide](CONTRIBUTING.md#check-release-packages-locally).
+Keep the terminal open while you review.
 
-1. The dashboard opens with [Weekend vote](internal/web/sample). Try the
-   phone, tablet and desktop layouts.
-2. Connect your phone and computer to the same trusted Wi-Fi. Choose the
-   matching network in the dashboard, then click **Start sharing**.
-3. Scan the QR code with the phone’s camera. Cast a vote, then tap
-   **Send feedback**. Choose **Mark a spot**, tap the preview and describe what
-   you see. Votes stay on the device; the note goes to the dashboard.
-4. Click the dimensions under the note. You get the same preview width and
-   height in CSS pixels, with a ring where the reviewer tapped. The mark is a
-   screen position, not a screenshot. The browser, page state and scroll
-   position can differ.
-5. Click **Stop sharing** to retire the link. Your notes remain available
-   until you clear them, replace the project or quit. Click **Save** to
-   download them as Markdown before you move on.
+## Try your first review
+
+The dashboard opens with [Weekend vote](internal/web/sample). Choose how to
+open the reviewer view:
+
+- **On a phone:** Connect both devices to the same trusted Wi-Fi. Choose that
+  network in the dashboard, click **Start sharing** and scan the QR code.
+- **On one computer:** Click **Try a review on this computer**, then
+  **Open reviewer tab**. This works without Wi-Fi. It opens a separate copy
+  of the preview on this computer only.
+
+1. Before voting, choose **Send feedback**. Type “How far is the hike?”,
+   choose **Mark a spot**, tap **Forest hike**, then select **Send note**.
+2. Return to the dashboard. Click the dimensions under the note to match the
+   reviewer's preview size and see a ring where they tapped.
+3. Choose **Stop sharing** or **End local review** to retire the link.
+   Click **Save** to download your notes as Markdown before clearing them,
+   changing projects or quitting.
+
+The mark records a position in the visible preview, not a screenshot.
+If the reviewer scrolled or changed pages, navigate to the same spot first.
+Votes stay on each device, so voting on the phone won't change the dashboard.
 
 ## Preview your own site
 
@@ -58,15 +67,16 @@ in PocketDeploy and try changing the photography package on your phone.
 
 ### Command line
 
-Run these from the extracted directory. In PowerShell, replace
-`./pocketdeploy` with `.\pocketdeploy.exe`.
+Run these from the extracted directory. Replace `./my-site` with the folder
+containing your site's `index.html`. In PowerShell, replace `./pocketdeploy`
+with `.\pocketdeploy.exe`.
 
 ```sh
-./pocketdeploy ./dist                    # Preview a built folder
-./pocketdeploy --spa site.zip            # Use index.html for client-side routes
-./pocketdeploy --no-open --port 8080     # Print the dashboard URL
-./pocketdeploy check ./dist              # Inspect files without starting a server
-./pocketdeploy pack -o site.zip ./dist   # Write a new ZIP; never overwrite one
+./pocketdeploy ./my-site                    # Preview a built folder
+./pocketdeploy --no-open --port 8080        # Print the dashboard URL
+./pocketdeploy check ./my-site              # Inspect files without starting a server
+./pocketdeploy pack -o site.zip ./my-site   # Write a new ZIP; never overwrite one
+./pocketdeploy --spa site.zip               # Use index.html for client-side routes
 ```
 
 Sharing starts only from the dashboard. Press **Ctrl+C** in the terminal

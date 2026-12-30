@@ -222,6 +222,19 @@ h1 + p { margin: 10px auto 23px; max-width: 34ch; }
 #network { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 #network:disabled { cursor: default; }
 #networkArrow { width: 16px; }
+#solo { margin-top: 12px; font-size: 14px; }
+.localStatus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--sub);
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.localStatus svg { width: 15px; height: 15px; }
+#reviewer { margin-bottom: 12px; }
 .caption { font-size: 12.5px; margin-top: 13px; line-height: 1.5; }
 .caption svg { vertical-align: -2px; width: 14px; height: 14px; margin-right: 5px; }
 .line { justify-content: space-between; gap: 10px; }
@@ -363,13 +376,12 @@ form .primary { margin: 0; width: auto; min-height: 42px; font-size: 15px; }
     align-items: center;
     text-align: left;
   }
-  .hasNotes #live .line, .hasNotes .copyRow, .hasNotes #end, .hasNotes #live .caption { grid-column: 1 / -1; }
+  .hasNotes #live .line, .hasNotes .copyRow { grid-column: 1 / -1; }
   .hasNotes .qr { grid-column: 1; grid-row: 2 / 4; margin: 0; justify-self: start; }
   .hasNotes #qr { width: 134px; }
   .hasNotes #live h1 { grid-column: 2; grid-row: 2; align-self: end; font-size: 22px; }
   .hasNotes #live h1 + p { grid-column: 2; grid-row: 3; align-self: start; margin: 6px 0 0; }
   .hasNotes .copyRow { margin-top: 18px; }
-  .hasNotes #live .caption { text-align: center; }
 }
 
 @media (max-height: 790px) {

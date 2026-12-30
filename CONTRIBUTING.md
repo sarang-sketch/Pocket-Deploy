@@ -34,7 +34,10 @@ go build .
 ```
 
 For interface changes, try the affected flow with a keyboard and at a narrow
-phone width. For sharing changes, join from a second browser on a trusted
+phone width. Use **Try a review on this computer** to test feedback without
+a network. Mark a spot, close the draft, resize the reviewer window, then
+reopen and send the note. The dashboard should show the original position
+and dimensions. For sharing changes, join from a second browser on a trusted
 network, send a note, stop sharing, then check that the old link no longer
 loads the preview. Say which steps you tried and which devices you used.
 

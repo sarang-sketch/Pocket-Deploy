@@ -20,12 +20,16 @@ import (
 // Run the actual listeners on loopback, including both guest origins. Tests
 // don't require a LAN or expose a share outside the test machine.
 func launch(t *testing.T) string {
+	return launchWithNetworks(t, []network{{"Test", "127.0.0.1"}})
+}
+
+func launchWithNetworks(t *testing.T, networks []network) string {
 	t.Helper()
 	server, err := New("test", 0, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server.listNetworks = func() []network { return []network{{"Test", "127.0.0.1"}} }
+	server.listNetworks = func() []network { return networks }
 	done := make(chan error, 1)
 	go func() { done <- server.Serve() }()
 	t.Cleanup(func() {
@@ -40,8 +44,9 @@ func launch(t *testing.T) string {
 type dashboardState struct {
 	Preview string
 	Sharing *struct {
-		URL      string
-		Visitors int
+		URL       string
+		Visitors  int
+		LocalOnly bool
 	}
 	Notes   []note
 	Project struct {
@@ -163,6 +168,39 @@ func TestFolderImport(t *testing.T) {
 	}
 }
 
+func TestLocalReviewWithoutNetwork(t *testing.T) {
+	host := launchWithNetworks(t, []network{})
+	desktop, reviewer := browser(), browser()
+	var state dashboardState
+	exchange(t, desktop, post(host+"/api/solo", "{}"), 200, &state)
+	if state.Sharing == nil || !state.Sharing.LocalOnly {
+		t.Fatal("expected a local review with no network adapters")
+	}
+	link := state.Sharing.URL
+	base, _, _ := strings.Cut(link, "/join/")
+	if !strings.HasPrefix(base, "http://127.0.0.1:") {
+		t.Fatal("reviewer tab must stay on loopback")
+	}
+	get(t, desktop, host+"/api/qr.png", 404, nil)
+	get(t, reviewer, link, 200, nil)
+	var guest struct{ Preview string }
+	get(t, reviewer, base+"/_pd/state", 200, &guest)
+	if !strings.HasPrefix(guest.Preview, "http://127.0.0.1:") || guest.Preview == state.Preview {
+		t.Fatal("expected a separate loopback preview")
+	}
+	get(t, reviewer, guest.Preview, 200, nil)
+	payload := `{"message":"Add trail distance","width":390,"height":785,"spot":{"x":25,"y":320}}`
+	exchange(t, reviewer, post(base+"/_pd/notes", payload), 200, nil)
+	exchange(t, desktop, post(host+"/api/stop", "{}"), 200, &state)
+	if state.Sharing != nil || len(state.Notes) != 1 || state.Notes[0].Spot == nil || *state.Notes[0].Spot != (spot{25, 320}) {
+		t.Fatal("ending the local review should preserve the marked note")
+	}
+	if resp, err := reviewer.Get(link); err == nil {
+		resp.Body.Close()
+		t.Fatal("ended local review still reachable")
+	}
+}
+
 func TestReviewLifecycle(t *testing.T) {
 	host := launch(t)
 	desktop, phone := browser(), browser()
@@ -176,7 +214,7 @@ func TestReviewLifecycle(t *testing.T) {
 	start := host + "/api/start"
 	exchange(t, desktop, post(start, `{"ip":"0.0.0.0"}`), 400, nil)
 	exchange(t, desktop, post(start, `{"ip":"127.0.0.1"}`), 200, &state)
-	if state.Sharing == nil {
+	if state.Sharing == nil || state.Sharing.LocalOnly {
 		t.Fatal("no share link")
 	}
 	qr := get(t, desktop, host+"/api/qr.png", 200, nil)

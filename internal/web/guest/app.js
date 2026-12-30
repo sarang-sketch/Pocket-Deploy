@@ -110,9 +110,9 @@ function openNote() {
 
 feedback.addEventListener("click", () => {
   if (pending) return;
-  // The keyboard can resize a mobile viewport when the textarea gets focus.
-  viewport = { width: frame.clientWidth, height: frame.clientHeight };
-  spot = null;
+  // A draft's mark belongs to the viewport where it was placed. Reopening
+  // after a rotation must not pair the old coordinates with the new size.
+  if (!spot) viewport = { width: frame.clientWidth, height: frame.clientHeight };
   openNote();
 });
 
@@ -143,6 +143,7 @@ $("#mark").onclick = () => {
 $("#cancelMark").onclick = finishMark;
 $("#removeMark").onclick = () => {
   spot = null;
+  viewport = { width: frame.clientWidth, height: frame.clientHeight };
   updateContext();
   $("#mark").focus();
 };
@@ -185,6 +186,7 @@ $("form").addEventListener("submit", async event => {
       body: JSON.stringify({ message: message.value.trim(), ...viewport, spot }),
     });
     message.value = "";
+    spot = null;
     dialog.close();
     $("#toast").textContent = "Note sent to the host";
     clearTimeout(toastTimer);

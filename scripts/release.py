@@ -31,14 +31,18 @@ copy the Dashboard address from the terminal into your browser.
 Try the Weekend vote sample, or choose Open project for your own site.
 Use a trusted, built static site. PocketDeploy doesn't run backend code.
 
-To review on a phone:
-1. Connect both devices to the same trusted Wi-Fi network.
-2. Choose Start sharing and scan the QR code with your phone's camera.
-3. On the phone, tap Send feedback. On the computer, select the dimensions
-   under your note to see the layout at that size.
-4. Choose Stop sharing when you're done. The old link stops working.
+Open the reviewer view:
+- On a phone: Connect both devices to the same trusted Wi-Fi network.
+  Choose Start sharing and scan the QR code with your phone's camera.
+  Anyone on that network with the link can view the site over plain HTTP.
+- On this computer only: Choose Try a review on this computer, then
+  Open reviewer tab. No Wi-Fi needed.
 
-Anyone on that network with the link can view the site over plain HTTP.
+In Weekend vote, before voting, choose Send feedback. Type a note,
+choose Mark a spot, tap Forest hike, then choose Send note.
+Return to the dashboard and click the dimensions under your note to see
+the mark. Choose Stop sharing or End local review to retire the link.
+
 Save any notes you need before changing projects or quitting.
 Press Ctrl+C in the terminal to quit. Closing the browser tab alone
 doesn't stop PocketDeploy.

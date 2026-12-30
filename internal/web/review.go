@@ -35,6 +35,7 @@ type review struct {
 	owner        *Server
 	shell, site  *endpoint
 	link, cookie string
+	localOnly    bool
 	png          []byte
 	// Protected by owner.mu, as are the project and feedback inbox.
 	guests map[string]*visitor
@@ -47,7 +48,12 @@ func (v *review) close() {
 	}
 }
 
-func (s *Server) start(ip string) error {
+// A nil network keeps both reviewer origins on this computer.
+func (s *Server) start(lan *network) error {
+	ip := "127.0.0.1"
+	if lan != nil {
+		ip = lan.IP
+	}
 	shell, err := bind(ip, 0)
 	if err != nil {
 		return errors.New("could not share on that network; check your connection")
@@ -59,19 +65,21 @@ func (s *Server) start(ip string) error {
 	}
 	join := "/join/" + rand.Text()
 	v := &review{
-		owner: s, shell: shell, site: site, link: shell.url + join,
+		owner: s, shell: shell, site: site, link: shell.url + join, localOnly: lan == nil,
 		cookie: "pd_" + rand.Text(), guests: make(map[string]*visitor),
 	}
-	v.png, err = qrcode.Encode(v.link, qrcode.Medium, -10)
-	if err != nil {
-		v.close()
-		return errors.New("could not generate your QR code")
+	if !v.localOnly {
+		v.png, err = qrcode.Encode(v.link, qrcode.Medium, -10)
+		if err != nil {
+			v.close()
+			return errors.New("could not generate your QR code")
+		}
 	}
 	s.mu.Lock()
 	if s.closed || s.active != nil {
 		s.mu.Unlock()
 		v.close()
-		return errors.New("stop the current share before starting another")
+		return errors.New("end the current review before starting another")
 	}
 	s.active = v
 	s.revision++

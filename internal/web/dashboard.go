@@ -75,7 +75,10 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	var sharing any
 	if active := s.active; active != nil {
-		sharing = map[string]any{"url": active.link, "visitors": active.visitors(time.Now())}
+		sharing = map[string]any{
+			"url": active.link, "visitors": active.visitors(time.Now()),
+			"localOnly": active.localOnly,
+		}
 	}
 	p := s.project
 	data := map[string]any{
@@ -107,7 +110,7 @@ func (s *Server) qr(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	active := s.active
 	s.mu.Unlock()
-	if active == nil {
+	if active == nil || active.localOnly {
 		http.NotFound(w, r)
 		return
 	}
@@ -135,6 +138,8 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request) error {
 			return err
 		}
 		return s.replace(p, true)
+	case "solo":
+		return s.start(nil)
 	case "start":
 		var req struct {
 			IP string `json:"ip"`
@@ -144,7 +149,7 @@ func (s *Server) change(w http.ResponseWriter, r *http.Request) error {
 		}
 		for _, n := range s.listNetworks() {
 			if n.IP == req.IP {
-				return s.start(n.IP)
+				return s.start(&n)
 			}
 		}
 		return errors.New("that network is unavailable; reconnect to Wi-Fi and select a network")

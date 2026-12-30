@@ -34,7 +34,7 @@ function confirmAction(title, message, action) {
 
 function controls() {
   const disabled = !state || busy || !byId("connection").hidden;
-  for (const id of ["project", "dropHint", "openFile", "refresh", "end", "spa", "useSample", "clear"]) {
+  for (const id of ["project", "dropHint", "openFile", "refresh", "solo", "end", "spa", "useSample", "clear"]) {
     byId(id).disabled = disabled;
   }
   byId("start").disabled = disabled || !network.value;
@@ -197,11 +197,18 @@ network.onchange = () => {
 };
 
 function renderShare(sharing) {
+  const solo = !!sharing?.localOnly;
+  const live = !!sharing && !solo;
   byId("intro").hidden = !!sharing;
-  byId("live").hidden = !sharing;
+  byId("live").hidden = byId("keepOpen").hidden = !live;
+  byId("soloPanel").hidden = !solo;
+  byId("end").hidden = !sharing;
+  byId("end").querySelector("span").textContent = solo ? "End local review" : "Stop sharing";
+  if (solo) byId("reviewer").href = sharing.url;
+  else byId("reviewer").removeAttribute("href");
   if (byId("zoom").open) byId("zoom").close();
-  byId("url").value = sharing?.url || "";
-  if (sharing) {
+  byId("url").value = live ? sharing.url : "";
+  if (live) {
     byId("qr").src = "/api/qr.png?rev=" + state.revision;
   } else {
     byId("qr").removeAttribute("src");
@@ -299,7 +306,7 @@ async function replace(action, data) {
   if (busy || !state) return;
   if (state.sharing || state.notes.length) {
     const impact = [
-      state.sharing && "stop sharing",
+      state.sharing && (state.sharing.localOnly ? "end the local review" : "stop sharing"),
       state.notes.length && "clear feedback",
     ].filter(Boolean).join(" and ");
     const confirmed = await confirmAction("Replace this project?",
@@ -421,10 +428,14 @@ window.addEventListener("drop", async event => {
 byId("start").onclick = async () => {
   if (await change("start", { ip: network.value })) byId("enlarge").focus({ preventScroll: true });
 };
+byId("solo").onclick = async () => {
+  if (await change("solo")) byId("reviewer").focus({ preventScroll: true });
+};
 byId("end").onclick = async () => {
+  const solo = state.sharing?.localOnly;
   if (!await change("stop")) return;
-  byId("start").focus({ preventScroll: true });
-  notify("Sharing stopped. The old link no longer works.");
+  byId(solo ? "solo" : "start").focus({ preventScroll: true });
+  notify(solo ? "Local review ended." : "Sharing stopped. The old link no longer works.");
 };
 byId("enlarge").onclick = () => {
   byId("largeQr").src = byId("qr").src;
