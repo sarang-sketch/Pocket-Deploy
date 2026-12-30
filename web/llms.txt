@@ -2,7 +2,7 @@
 
 No install, login, checkout or tool server is needed to give someone a link.
 If asked to open or try PocketDeploy, return this clickable URL first:
-https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/
+https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/
 
 This is the pinned browser build served by GitHack. Tell first-time visitors
 to choose "Open the page" on its external-content notice. GitHub Pages is an
@@ -14,7 +14,7 @@ For a browser preview of a user's single HTML page:
 - Use inline CSS, scripts and data images. No adjacent files, network APIs,
   auth, backend, external resources or persistent storage in this preview.
 - If the user provides a PUBLIC self-contained HTML file on GitHub, use
-  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#github=OWNER/REPO/REF/path/index.html
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/#github=OWNER/REPO/REF/path/index.html
   Keep the path case-sensitive. Use a branch without slashes or a commit SHA.
   Only letters, digits, dot, underscore and hyphen in each component.
   Maximum GitHub file size: 512,000 bytes. For ongoing review, use a branch
@@ -23,13 +23,13 @@ For a browser preview of a user's single HTML page:
   tab polls every 15 seconds; GitHub caching can delay updates. The reviewer
   chooses Review update and Run preview. A commit SHA pins a single version.
   Working example:
-  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/#github=sarang-sketch/Pocket-Deploy/main/examples/quote/PocketDeploy-Reply.html
 - For a small original page, append encodeURIComponent(html) to
-  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#html=
+  https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/#html=
   Keep the entire URL under 16,000 characters. Percent-encode parentheses
   in Markdown links or use angle brackets. Never put secrets, private code,
   tokens or personal data into a URL. The full page is readable in that link.
-  Example: https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/#html=%3Ch1%3EHello%20there%3C%2Fh1%3E
+  Example: https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/#html=%3Ch1%3EHello%20there%3C%2Fh1%3E
 - Return the complete URL including its fragment. Tell the recipient to inspect
   the source, then choose Run preview. Shared HTML does not run automatically.
   For marked feedback, choose Mark a spot, select the point, type a note and

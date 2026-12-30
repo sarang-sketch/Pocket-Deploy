@@ -221,7 +221,7 @@ byId("copy").onclick = () => {
     link ? "Preview: " + link : "Use the original HTML provided separately.",
     spot ? "Viewport: " + spot.w + " × " + spot.h + " CSS px; mark from top left: (" + spot.x + ", " + spot.y + ")." : "",
     "Feedback: " + byId("note").value.trim(),
-    "Return a working preview link using " + new URL("llms.txt",base).href
+    "Return a working preview link using " + byId("guide").href
   ].filter(Boolean);
   share("Copy for your agent", "Check this text before pasting it into your agent. Custom HTML is excluded.", details.join("\n"));
 };

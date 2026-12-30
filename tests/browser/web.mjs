@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const mirror = process.argv.includes("--mirror");
 const live = process.argv.includes("--live") || mirror;
 const base = mirror
-  ? "https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/85fb8136483d973d256728ac6289f9c40fe7d10d/"
+  ? "https://rawcdn.githack.com/sarang-sketch/Pocket-Deploy/cd3d49466de435df49f8003e43497483f1468743/"
   : "https://sarang-sketch.github.io/Pocket-Deploy/";
 const folder = await mkdtemp(join(tmpdir(), "pd-web-"));
 const browser = await chromium.launch();
@@ -60,6 +60,7 @@ try {
   await page.click("#copy");
   const text = await page.inputValue("#output");
   assert(text.includes("before") && text.includes("How long is this hike?") && text.includes("CSS px"));
+  assert(text.includes("https://raw.githubusercontent.com/sarang-sketch/Pocket-Deploy/bd3c57601697407e3de4e44e83229feb468f8bbe/web/llms.txt"));
   await page.click("#confirmCopy");
   assert.equal(await page.evaluate(()=>window.copied),text);
   await page.keyboard.press("Escape");
